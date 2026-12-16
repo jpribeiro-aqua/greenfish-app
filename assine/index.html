@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AuFish — Gestão do seu cultivo de peixe no celular | R$ 59,90/mês</title>
+<meta name="description" content="AuFish: app de gestão para aquicultura. Controle biomassa, ração, qualidade da água e a saúde financeira do seu cultivo no celular. Assine por R$ 59,90/mês com 7 dias de garantia.">
+<link rel="canonical" href="https://augreenfish.com.br/assine">
+<meta name="robots" content="index, follow">
+<link rel="icon" href="/favicon-64.png" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+
+<!-- Open Graph / redes sociais -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AuFish">
+<meta property="og:title" content="AuFish — a gestão do seu cultivo de peixe, no celular">
+<meta property="og:description" content="Biomassa, ração, qualidade da água e financeiro do seu cultivo num app simples. R$ 59,90/mês, 7 dias de garantia.">
+<meta property="og:url" content="https://augreenfish.com.br/assine">
+<meta property="og:image" content="https://augreenfish.com.br/assine/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="AuFish — a gestão do seu cultivo de peixe, no celular">
+<meta name="twitter:description" content="Biomassa, ração, água e financeiro num app simples. R$ 59,90/mês, 7 dias de garantia.">
+<meta name="twitter:image" content="https://augreenfish.com.br/assine/og.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "AuFish",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Web, Android, iOS",
+  "description": "App de gestão para aquicultura: biomassa, arraçoamento, qualidade da água e viabilidade financeira do cultivo.",
+  "url": "https://augreenfish.com.br/assine",
+  "offers": {
+    "@type": "Offer",
+    "price": "59.90",
+    "priceCurrency": "BRL",
+    "url": "https://pay.cakto.com.br/3fs8gv9_1424267"
+  }
+}
+</script>
+
+<style>
+:root{
+  --bg:#f3f8f6; --surface:#ffffff; --surface-2:#eef6f3;
+  --fg:#0a1f23; --muted:#56756f; --line:#e0ece8;
+  --brand:#0bbf78; --brand-2:#06b6d4; --pop:#ff6a3d; --on-pop:#ffffff;
+  --hero1:#063238; --hero2:#0a6a5f; --hero-ink:#eafff7; --hero-mut:#a9d8cd;
+  --radius:16px; --maxw:1080px;
+  --h:"Space Grotesk",system-ui,sans-serif; --b:"Inter",system-ui,-apple-system,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#04151a; --surface:#0b2429; --surface-2:#08201f;
+  --fg:#e9f6f1; --muted:#97bdb5; --line:#143036;
+  --brand:#2ad68e; --brand-2:#38c7e6; --pop:#ff7a4d; color-scheme:dark;
+}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--b);line-height:1.55;-webkit-font-smoothing:antialiased}
+.wrap{max-width:var(--maxw);margin-inline:auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--h);line-height:1.05;text-wrap:balance;margin:0;letter-spacing:-.02em}
+p{margin:0}
+a{color:inherit;text-decoration:none}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;font-family:var(--h);font-weight:700;font-size:1.05rem;
+  padding:1rem 1.7rem;border-radius:14px;cursor:pointer;transition:transform .12s ease,box-shadow .12s ease;border:none}
+.btn-pop{background:var(--pop);color:var(--on-pop);box-shadow:0 14px 30px -10px rgba(255,106,61,.6)}
+.btn-pop:hover{transform:translateY(-2px) scale(1.01)}
+.pulse{position:relative}
+.pulse::after{content:"";position:absolute;inset:0;border-radius:14px;box-shadow:0 0 0 0 rgba(255,106,61,.5);animation:pulse 2.2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 14px rgba(255,106,61,0)}100%{box-shadow:0 0 0 0 rgba(255,106,61,0)}}
+
+.topbar{position:relative;z-index:3}
+.topbar .wrap{display:flex;align-items:center;justify-content:space-between;padding-block:1rem}
+.brand{display:flex;align-items:center;gap:.55rem;font-family:var(--h);font-weight:700;font-size:1.2rem}
+.brand img{width:34px;height:34px;flex:none;border-radius:9px}
+.topbar .enter{font-family:var(--h);font-weight:600;font-size:.92rem;color:var(--hero-mut);border:1px solid rgba(255,255,255,.25);padding:.5rem .9rem;border-radius:10px}
+
+.hero{position:relative;overflow:hidden;color:var(--hero-ink);
+  margin-top:calc(-1 * (env(safe-area-inset-top,0px) + 64px));
+  padding-top:calc(env(safe-area-inset-top,0px) + 64px + 2.4rem);padding-bottom:3.4rem;
+  background:radial-gradient(120% 90% at 100% 0%, rgba(11,191,120,.5), transparent 55%),
+             radial-gradient(90% 80% at 0% 100%, rgba(6,182,212,.4), transparent 55%),
+             linear-gradient(160deg,var(--hero1),var(--hero2))}
+.badge{display:inline-flex;align-items:center;gap:.45rem;margin-top:.4rem;background:var(--pop);color:var(--on-pop);
+  font-family:var(--h);font-weight:700;font-size:.82rem;letter-spacing:.02em;padding:.4rem .85rem;border-radius:999px}
+.badge svg{width:15px;height:15px}
+.hero h1{font-size:clamp(2.3rem,7vw,4.2rem);font-weight:700;margin-top:1rem;max-width:15ch}
+.hero h1 em{font-style:normal;color:#aef7d4;background:linear-gradient(transparent 62%, rgba(11,191,120,.45) 62%)}
+.hero .lead{margin-top:1.2rem;font-size:clamp(1.05rem,2.4vw,1.3rem);color:var(--hero-mut);max-width:50ch}
+.hero .cta-row{display:flex;flex-wrap:wrap;gap:.8rem 1rem;align-items:center;margin-top:2rem}
+.price-tag{font-family:var(--h);font-weight:700;color:var(--hero-ink);font-size:1.02rem}
+.price-tag b{font-size:1.5rem}
+.hero .mini{margin-top:1.2rem;display:flex;flex-wrap:wrap;gap:.4rem 1.2rem;font-size:.92rem;color:var(--hero-mut)}
+.hero .mini span{display:inline-flex;gap:.4rem;align-items:center}
+.hero .mini svg{width:16px;height:16px;color:#aef7d4}
+
+section{padding-block:clamp(3rem,7vw,5rem)}
+.kick{font-family:var(--h);font-weight:700;color:var(--brand);text-transform:uppercase;letter-spacing:.1em;font-size:.82rem}
+.sec-head h2{font-size:clamp(1.7rem,4.5vw,2.6rem);font-weight:700;margin-top:.5rem;max-width:20ch}
+.sec-head p{color:var(--muted);margin-top:.6rem;max-width:46ch}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:1.1rem;margin-top:2.2rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:1.6rem;position:relative;overflow:hidden}
+.card::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:linear-gradient(90deg,var(--brand),var(--brand-2))}
+.card .ic{width:48px;height:48px;border-radius:13px;display:grid;place-items:center;color:#fff;
+  background:linear-gradient(135deg,var(--brand),var(--brand-2));margin-bottom:1rem}
+.card .ic svg{width:25px;height:25px}
+.card h3{font-size:1.14rem;font-weight:700}
+.card p{color:var(--muted);margin-top:.45rem;font-size:.97rem}
+
+.price-band{background:var(--surface-2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.pcard{max-width:540px;margin-inline:auto;background:var(--surface);border:2px solid var(--brand);border-radius:24px;
+  padding:2.2rem 2rem;text-align:center;position:relative;box-shadow:0 30px 70px -40px rgba(11,191,120,.55)}
+.ribbon{position:absolute;top:-15px;left:50%;transform:translateX(-50%);background:var(--pop);color:var(--on-pop);
+  font-family:var(--h);font-weight:700;font-size:.8rem;letter-spacing:.03em;padding:.42rem 1.1rem;border-radius:999px;white-space:nowrap}
+.plan{font-family:var(--h);font-weight:700;color:var(--brand);margin-top:.5rem;letter-spacing:.02em}
+.big{font-family:var(--h);font-weight:700;font-size:clamp(3rem,10vw,4rem);line-height:1;margin-top:.3rem}
+.big small{font-size:1.05rem;font-weight:600;color:var(--muted)}
+.incl{list-style:none;padding:0;margin:1.7rem 0;display:grid;gap:.75rem;text-align:left}
+.incl li{display:flex;gap:.6rem;align-items:flex-start;font-size:1rem;font-weight:500}
+.incl svg{width:22px;height:22px;color:var(--brand);flex:none;margin-top:1px}
+.pcard .btn-pop{width:100%;font-size:1.15rem;padding:1.15rem}
+.secure{margin-top:1rem;font-size:.86rem;color:var(--muted);display:flex;gap:.4rem;align-items:center;justify-content:center}
+.secure svg{width:15px;height:15px}
+
+footer{padding-block:2.6rem;border-top:1px solid var(--line);color:var(--muted);font-size:.9rem}
+footer .brand{color:var(--fg);margin-bottom:.6rem;font-size:1.1rem}
+footer .brand img{border-radius:8px}
+.linkbox{margin-top:.8rem;display:inline-flex;max-width:100%;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:.5rem .8rem;font-family:var(--h);font-size:.9rem}
+.linkbox span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foot-links{margin-top:1rem;display:flex;gap:1.2rem;flex-wrap:wrap}
+.foot-links a{color:var(--brand);font-weight:600}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <header class="topbar">
+    <div class="wrap">
+      <div class="brand"><img src="/brand-logo.png" alt="AuFish">AuFish</div>
+      <a class="enter" href="https://augreenfish.com.br/">Já sou assinante</a>
+    </div>
+  </header>
+  <div class="wrap">
+    <div class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></svg>Acesso imediato após o pagamento</div>
+    <h1>Pare de perder dinheiro com <em>chute</em> no seu cultivo</h1>
+    <p class="lead">O AuFish calcula biomassa, ração e qualidade da água por você — e ainda tem um assistente com IA que conhece a sua operação. Tudo no celular.</p>
+    <div class="cta-row">
+      <a class="btn btn-pop pulse" href="https://pay.cakto.com.br/3fs8gv9_1424267" target="_blank" rel="noopener">QUERO ASSINAR AGORA</a>
+      <span class="price-tag">por só <b>R$ 59,90</b>/mês</span>
+    </div>
+    <div class="mini">
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg>Garantia de 7 dias — risco zero</span>
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg>Cancele quando quiser</span>
+    </div>
+  </div>
+</div>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="kick">Por que o AuFish</p>
+      <h2>Menos planilha, menos desperdício, mais controle</h2>
+      <p>Tudo que a sua propriedade precisa para produzir com segurança, num app simples.</p>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h4l2 6 4-14 2 8h6"/></svg></div>
+        <h3>Biomassa em tempo real</h3>
+        <p>Saiba quanto peixe tem em cada tanque, a cada momento — sem adivinhar.</p>
+      </div>
+      <div class="card">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a4 4 0 0 1 4 4c0 3-4 5-4 5s-4-2-4-5a4 4 0 0 1 4-4Z"/><path d="M5 20c2-3 5-4 7-4s5 1 7 4"/></svg></div>
+        <h3>Arraçoamento por fase</h3>
+        <p>A ração certa para cada fase do cultivo. Economize sem comprometer o peixe.</p>
+      </div>
+      <div class="card">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11Z"/><path d="M9 14a3 3 0 0 0 3 3"/></svg></div>
+        <h3>Água com alertas</h3>
+        <p>Acompanhe a qualidade da água e receba um aviso antes do problema virar prejuízo.</p>
+      </div>
+      <div class="card">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 3v4M8 13h.01M16 13h.01M9 17h6"/></svg></div>
+        <h3>Assistente com IA</h3>
+        <p>Pergunte em português e receba orientações sobre a sua própria operação.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="price-band" id="planos">
+  <section>
+    <div class="wrap">
+      <div class="pcard">
+        <div class="ribbon">COMECE HOJE MESMO</div>
+        <div class="plan">Plano Essencial</div>
+        <div class="big">R$ 59,90<small> /mês</small></div>
+        <ul class="incl">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6 9 17l-5-5"/></svg>Biomassa por tanque em tempo real</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6 9 17l-5-5"/></svg>Arraçoamento calculado por fase</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6 9 17l-5-5"/></svg>Qualidade da água com alertas</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6 9 17l-5-5"/></svg>Assistente com IA que conhece seu cultivo</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6 9 17l-5-5"/></svg>Garantia de 7 dias · cancele quando quiser</li>
+        </ul>
+        <a class="btn btn-pop pulse" href="https://pay.cakto.com.br/3fs8gv9_1424267" target="_blank" rel="noopener">ASSINAR AGORA</a>
+        <div class="secure"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Pagamento seguro via Cakto · acesso liberado na hora</div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<footer>
+  <div class="wrap">
+    <div class="brand"><img src="/brand-logo.png" width="30" height="30" alt="AuFish">AuFish</div>
+    <p>Gestão de cultivo para o pequeno produtor de aquicultura. Tudo no celular, com os dados salvos na nuvem.</p>
+    <div class="foot-links">
+      <a href="https://augreenfish.com.br/">Entrar no app</a>
+      <a href="https://pay.cakto.com.br/3fs8gv9_1424267" target="_blank" rel="noopener">Assinar</a>
+    </div>
+    <div class="linkbox"><span>augreenfish.com.br/assine</span></div>
+  </div>
+</footer>
+
+</body>
+</html>
