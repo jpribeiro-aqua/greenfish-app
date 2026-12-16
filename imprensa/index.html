@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AuFish — Kit de Imprensa</title>
+<meta name="description" content="Kit de imprensa da AuFish: release, fatos, logo, imagens e materiais para download. App de gestão para aquicultura.">
+<link rel="canonical" href="https://augreenfish.com.br/imprensa">
+<meta name="robots" content="index, follow">
+<link rel="icon" href="/favicon-64.png" type="image/png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="AuFish — Kit de Imprensa">
+<meta property="og:description" content="Release, fatos e materiais da AuFish para imprensa e parceiros.">
+<meta property="og:url" content="https://augreenfish.com.br/imprensa">
+<meta property="og:image" content="https://augreenfish.com.br/imprensa/assets/og.png">
+<meta property="og:locale" content="pt_BR">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap">
+<style>
+:root{
+  --bg:#f3f8f6; --surface:#ffffff; --surface-2:#eef6f3;
+  --fg:#0a1f23; --muted:#56756f; --line:#e0ece8;
+  --brand:#0bbf78; --brand-2:#06b6d4; --pop:#ff6a3d;
+  --hero1:#063238; --hero2:#0a6a5f; --hero-ink:#eafff7; --hero-mut:#a9d8cd;
+  --h:"Space Grotesk",system-ui,sans-serif; --b:"Inter",system-ui,-apple-system,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#04151a; --surface:#0b2429; --surface-2:#08201f;
+  --fg:#e9f6f1; --muted:#97bdb5; --line:#143036;
+  --brand:#2ad68e; --brand-2:#38c7e6; color-scheme:dark;
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--b);line-height:1.6;-webkit-font-smoothing:antialiased}
+.wrap{max-width:900px;margin-inline:auto;padding-inline:max(20px,env(safe-area-inset-left,0px))}
+h1,h2,h3{font-family:var(--h);line-height:1.1;margin:0;letter-spacing:-.02em}
+a{color:var(--brand);text-decoration:none}
+a:hover{text-decoration:underline}
+
+.hero{color:var(--hero-ink);padding-block:2.6rem 3rem;
+  background:radial-gradient(120% 90% at 100% 0%, rgba(11,191,120,.45), transparent 55%),
+             linear-gradient(160deg,var(--hero1),var(--hero2))}
+.brand{display:flex;align-items:center;gap:.6rem;font-family:var(--h);font-weight:700;font-size:1.25rem}
+.brand img{width:40px;height:40px;border-radius:10px}
+.kick{font-family:var(--h);font-weight:700;color:#aef7d4;text-transform:uppercase;letter-spacing:.14em;font-size:.8rem;margin-top:1.6rem}
+.hero h1{font-size:clamp(2rem,6vw,3.1rem);font-weight:700;margin-top:.5rem}
+.hero p{color:var(--hero-mut);margin-top:.8rem;max-width:60ch}
+
+section{padding-block:2.6rem;border-bottom:1px solid var(--line)}
+h2{font-size:1.5rem;margin-bottom:1rem}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;margin-top:.5rem}
+.fact{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:1.1rem 1.2rem}
+.fact b{font-family:var(--h);display:block;font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--brand);margin-bottom:.25rem}
+.fact span{font-size:1.02rem;font-weight:500}
+
+.release{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:1.6rem 1.7rem;margin-top:1rem}
+.release h3{font-size:1.2rem;margin:.2rem 0 1rem}
+.release p{margin:0 0 1rem}
+.tag{display:inline-block;font-family:var(--h);font-weight:700;font-size:.72rem;letter-spacing:.08em;color:var(--pop);text-transform:uppercase;margin-bottom:.6rem}
+
+.dlgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1rem;margin-top:1rem}
+.dl{display:block;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;color:inherit;transition:transform .12s,box-shadow .12s}
+.dl:hover{transform:translateY(-3px);box-shadow:0 16px 34px -20px rgba(11,120,90,.5);text-decoration:none}
+.dl .thumb{aspect-ratio:1/1;background:var(--surface-2);display:grid;place-items:center;overflow:hidden}
+.dl .thumb img{width:100%;height:100%;object-fit:cover}
+.dl .lbl{padding:.7rem .85rem;font-size:.9rem;font-weight:600}
+.dl .lbl small{display:block;color:var(--muted);font-weight:400;font-size:.8rem}
+.bigdl{display:inline-flex;align-items:center;gap:.6rem;background:var(--pop);color:#fff;font-family:var(--h);font-weight:700;
+  padding:1rem 1.6rem;border-radius:14px;margin-top:1.4rem;font-size:1.05rem}
+.bigdl:hover{text-decoration:none;filter:brightness(1.05)}
+
+.linkrow{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:1rem}
+.linkrow a{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.7rem 1.1rem;font-weight:600}
+.contact{background:var(--surface-2);border:1px solid var(--line);border-radius:16px;padding:1.4rem 1.6rem;margin-top:1rem}
+.contact p{margin:.2rem 0}
+footer{padding-block:2rem;color:var(--muted);font-size:.9rem}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="wrap">
+    <div class="brand"><img src="/brand-logo.png" alt="AuFish">AuFish</div>
+    <div class="kick">Kit de Imprensa</div>
+    <h1>Materiais da AuFish para imprensa e parceiros</h1>
+    <p>Fique à vontade para usar o texto, a logo e as imagens abaixo em matérias, posts e divulgações. Qualquer dúvida ou pedido (entrevista, demonstração, imagens em alta), é só falar com a gente.</p>
+  </div>
+</div>
+
+<section>
+  <div class="wrap">
+    <h2>Em uma frase</h2>
+    <p>A <b>AuFish</b> é um aplicativo brasileiro de gestão para aquicultura que coloca no celular do produtor o controle de <b>biomassa, ração, qualidade da água e viabilidade financeira</b> do cultivo — com um assistente de IA que conhece a operação do usuário.</p>
+    <div class="facts">
+      <div class="fact"><b>O que é</b><span>App de gestão para aquicultura (RAS multitanques)</span></div>
+      <div class="fact"><b>Para quem</b><span>Pequeno e médio produtor de peixe</span></div>
+      <div class="fact"><b>Preço</b><span>R$ 59,90/mês · 7 dias de garantia</span></div>
+      <div class="fact"><b>Onde assinar</b><span><a href="https://augreenfish.com.br/assine">augreenfish.com.br/assine</a></span></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Release para imprensa</h2>
+    <div class="release">
+      <div class="tag">Para divulgação imediata</div>
+      <h3>Startup brasileira lança app que coloca a gestão do cultivo de peixe no celular do pequeno produtor</h3>
+      <p>Uma nova ferramenta nacional quer resolver um dos maiores problemas da piscicultura brasileira: a falta de controle que leva pequenos produtores a operarem "no escuro", sem saber se o tanque dá lucro ou prejuízo. Chama-se <b>AuFish</b>, um aplicativo de gestão para aquicultura que reúne, em um único app no celular, o controle de biomassa, arraçoamento, qualidade da água e viabilidade financeira do cultivo.</p>
+      <p>Voltado especialmente para o pequeno e médio produtor, o AuFish calcula automaticamente a quantidade de ração por fase, acompanha a biomassa por tanque e emite alertas sobre a qualidade da água — além de contar com um assistente de inteligência artificial que responde dúvidas em português sobre a própria operação do usuário. O sistema também contempla cultivos em RAS (recirculação) com vários tanques.</p>
+      <p>"A maioria dos produtores ainda gerencia na planilha ou no olhômetro, e é aí que o prejuízo acontece. A ideia é dar a eles o mesmo nível de controle de uma grande operação, de um jeito simples e acessível", afirma João Paulo, responsável pelo projeto.</p>
+      <p>O aplicativo funciona por assinatura, a R$ 59,90 por mês, com 7 dias de garantia, e já está disponível em augreenfish.com.br/assine.</p>
+      <p><b>Sobre a AuFish</b> — A AuFish é uma solução de gestão para aquicultura desenvolvida no Brasil, com foco em levar tecnologia de ponta e acessível ao produtor de peixe. Os dados ficam salvos na nuvem e o acesso é feito pelo celular.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Materiais para download</h2>
+    <p>Imagens em alta, prontas para publicar. Ou baixe tudo de uma vez:</p>
+    <a class="bigdl" href="assets/aufish-midia-kit.zip" download>⬇ Baixar kit completo (ZIP)</a>
+    <div class="dlgrid">
+      <a class="dl" href="assets/aufish-logo.png" download><div class="thumb" style="background:#0e3b36"><img src="assets/aufish-logo.png" alt="Logo AuFish"></div><div class="lbl">Logo<small>PNG</small></div></a>
+      <a class="dl" href="assets/og.png" download><div class="thumb"><img src="assets/og.png" alt="Imagem de capa"></div><div class="lbl">Imagem de capa<small>1200×630</small></div></a>
+      <a class="dl" href="assets/qr-landing.png" download><div class="thumb"><img src="assets/qr-landing.png" alt="QR Code"></div><div class="lbl">QR Code<small>leva à página</small></div></a>
+      <a class="dl" href="assets/aufish-slide-1.png" download><div class="thumb"><img src="assets/aufish-slide-1.png" alt="Arte 1"></div><div class="lbl">Arte · capa<small>1080×1080</small></div></a>
+      <a class="dl" href="assets/aufish-slide-4.png" download><div class="thumb"><img src="assets/aufish-slide-4.png" alt="Arte funções"></div><div class="lbl">Arte · funções<small>1080×1080</small></div></a>
+      <a class="dl" href="assets/aufish-slide-5.png" download><div class="thumb"><img src="assets/aufish-slide-5.png" alt="Arte preço"></div><div class="lbl">Arte · preço<small>1080×1080</small></div></a>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Links</h2>
+    <div class="linkrow">
+      <a href="https://augreenfish.com.br/assine">Página de vendas</a>
+      <a href="https://augreenfish.com.br/">O app</a>
+      <a href="https://pay.cakto.com.br/3fs8gv9_1424267" target="_blank" rel="noopener">Assinar</a>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Contato para imprensa</h2>
+    <div class="contact">
+      <p><b>João Paulo</b> — AuFish</p>
+      <p>Para entrevistas, demonstração do app ou imagens em alta, entre em contato pela nossa página:</p>
+      <p>Site: <a href="https://augreenfish.com.br/assine">augreenfish.com.br/assine</a></p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">AuFish — Gestão de cultivo para aquicultura. © 2026</div>
+</footer>
+
+</body>
+</html>
