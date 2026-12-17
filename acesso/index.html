@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AuFish — Ativar acesso</title>
+<meta name="description" content="Ative seu acesso ao AuFish. Receba um link por e-mail e entre no app sem senha.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon-64.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap">
+<style>
+:root{
+  --bg:#f3f8f6; --surface:#ffffff; --fg:#0a1f23; --muted:#56756f; --line:#e0ece8;
+  --brand:#0bbf78; --brand-2:#06b6d4; --pop:#ff6a3d;
+  --hero1:#063238; --hero2:#0a6a5f; --hero-ink:#eafff7; --hero-mut:#a9d8cd;
+  --h:"Space Grotesk",system-ui,sans-serif; --b:"Inter",system-ui,-apple-system,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#04151a; --surface:#0b2429; --fg:#e9f6f1; --muted:#97bdb5; --line:#143036;
+  --brand:#2ad68e; --brand-2:#38c7e6; color-scheme:dark;
+}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;background:
+  radial-gradient(120% 70% at 100% 0%, rgba(11,191,120,.18), transparent 55%),
+  linear-gradient(170deg,var(--bg),var(--bg));
+  color:var(--fg);font-family:var(--b);line-height:1.55;-webkit-font-smoothing:antialiased;
+  display:flex;align-items:center;justify-content:center;padding:24px}
+.card{width:100%;max-width:440px;background:var(--surface);border:1px solid var(--line);border-radius:22px;
+  padding:30px 26px;box-shadow:0 30px 70px -40px rgba(10,50,45,.5)}
+.brand{display:flex;align-items:center;gap:.55rem;font-family:var(--h);font-weight:700;font-size:1.3rem;margin-bottom:.2rem}
+.brand img{width:40px;height:40px;border-radius:10px}
+h1{font-family:var(--h);font-size:1.5rem;margin:1.1rem 0 .3rem;letter-spacing:-.02em}
+p.sub{color:var(--muted);margin:0 0 1.3rem;font-size:.98rem}
+label{display:block;font-weight:600;font-size:.9rem;margin:0 0 .35rem}
+input[type=email]{width:100%;padding:.9rem 1rem;border:1.5px solid var(--line);border-radius:12px;
+  font-size:1rem;background:transparent;color:var(--fg);font-family:var(--b)}
+input[type=email]:focus{outline:none;border-color:var(--brand)}
+.hint{font-size:.84rem;color:var(--muted);margin:.5rem 0 1.1rem;display:flex;gap:.4rem;align-items:flex-start}
+button{width:100%;border:none;border-radius:12px;background:var(--pop);color:#fff;font-family:var(--h);
+  font-weight:700;font-size:1.08rem;padding:1rem;cursor:pointer;transition:filter .12s,transform .12s}
+button:hover:not(:disabled){filter:brightness(1.05);transform:translateY(-1px)}
+button:disabled{opacity:.6;cursor:default}
+.msg{margin-top:1rem;padding:.9rem 1rem;border-radius:12px;font-size:.95rem;display:none}
+.msg.ok{display:block;background:rgba(11,191,120,.12);color:var(--brand);border:1px solid rgba(11,191,120,.3)}
+.msg.err{display:block;background:rgba(255,106,61,.12);color:var(--pop);border:1px solid rgba(255,106,61,.3)}
+.foot{margin-top:1.4rem;font-size:.85rem;color:var(--muted);text-align:center}
+.foot a{color:var(--brand);font-weight:600;text-decoration:none}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="brand"><img src="/brand-logo.png" alt="AuFish">AuFish</div>
+  <h1>Ativar seu acesso</h1>
+  <p class="sub">Digite o <b>mesmo e-mail que você usou na compra</b>. Vamos te mandar um link para entrar no app — sem senha.</p>
+
+  <form id="f">
+    <label for="email">Seu e-mail</label>
+    <input type="email" id="email" name="email" placeholder="voce@email.com" autocomplete="email" required>
+    <div class="hint">⚠️ Precisa ser o mesmo e-mail da compra, senão o acesso não aparece.</div>
+    <button type="submit" id="btn">Enviar meu link de acesso</button>
+  </form>
+
+  <div class="msg" id="msg"></div>
+
+  <div class="foot">Já tem senha? <a href="/">Entrar no app</a></div>
+</div>
+
+<script type="module">
+  const f = document.getElementById('f');
+  const btn = document.getElementById('btn');
+  const msg = document.getElementById('msg');
+  const emailEl = document.getElementById('email');
+
+  function show(text, kind){ msg.textContent = text; msg.className = 'msg ' + kind; }
+
+  let sb = null;
+  async function getClient(){
+    if (sb) return sb;
+    const cfg = window.RAS_CONFIG || {};
+    if (!cfg.supabaseUrl || !cfg.supabaseAnonKey) throw new Error('config');
+    const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm');
+    sb = createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, { auth:{ persistSession:false, autoRefreshToken:false, detectSessionInUrl:false }});
+    return sb;
+  }
+
+  f.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = (emailEl.value || '').trim().toLowerCase();
+    if (!email) return;
+    btn.disabled = true;
+    show('Enviando seu link…', 'ok');
+    try {
+      const client = await getClient();
+      const { error } = await client.auth.signInWithOtp({
+        email,
+        options: { emailRedirectTo: location.origin + '/', shouldCreateUser: true }
+      });
+      if (error) {
+        const t = String(error.message || error);
+        if (/rate|seconds|too many|429/i.test(t)) show('Muitos envios seguidos. Espere um minuto e tente de novo.', 'err');
+        else show('Não consegui enviar: ' + t, 'err');
+        btn.disabled = false;
+        return;
+      }
+      show('📨 Link enviado para ' + email + '! Abra seu e-mail e toque no link para entrar no app. (Veja também a caixa de spam.)', 'ok');
+      btn.textContent = 'Reenviar link';
+      btn.disabled = false;
+    } catch (err) {
+      show('Ops, algo deu errado. Tente de novo em instantes.', 'err');
+      btn.disabled = false;
+    }
+  });
+</script>
+<script src="/config.js"></script>
+</body>
+</html>
