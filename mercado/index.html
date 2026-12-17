@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AuFish — Mercado Coletivo</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon-64.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap">
+<style>
+:root{
+  --bg:#eef3f2; --surface:#fff; --fg:#0e3b36; --muted:#56756f; --line:#e0ece8;
+  --brand:#1f6b5c; --brand-2:#06b6d4; --pop:#ff6a3d; --ok:#11a36b;
+  --h:"Space Grotesk",system-ui,sans-serif; --b:"Inter",system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--b);line-height:1.5;-webkit-font-smoothing:antialiased;padding-bottom:40px}
+.bar{background:linear-gradient(160deg,#0e3b36,#14514a);color:#eafaf3;padding:16px 18px 18px}
+.brow{display:flex;align-items:center;gap:10px}
+.logo{width:40px;height:40px;border-radius:11px;overflow:hidden;flex:none;background:#0e3b36}
+.logo img{width:100%;height:100%;object-fit:cover}
+.bname{font-family:var(--h);font-weight:800;font-size:19px}
+.btag{font-size:11px;color:#8fe3c4;font-weight:700;letter-spacing:.6px}
+.h1{font-family:var(--h);font-size:23px;font-weight:800;margin-top:12px;letter-spacing:-.5px}
+.sub{font-size:13px;color:#bfeeda;margin-top:3px}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px}
+.cats{display:flex;gap:8px;overflow-x:auto;padding:14px 16px 2px;max-width:560px;margin:0 auto;-webkit-overflow-scrolling:touch}
+.cats::-webkit-scrollbar{display:none}
+.chip{font-size:12.5px;font-weight:700;padding:8px 13px;border-radius:999px;white-space:nowrap;border:none;cursor:pointer}
+.chip.on{background:#1f6b5c;color:#fff}
+.chip.off{background:#dfeae6;color:#3a5f58}
+.sec{font-family:var(--h);font-size:12px;font-weight:800;letter-spacing:.8px;color:#2fae84;text-transform:uppercase;margin:16px 0 8px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;margin:0 0 12px;padding:15px;position:relative}
+.ribbon{position:absolute;top:13px;right:13px;background:#ff6a3d;color:#fff;font-size:10.5px;font-weight:800;padding:4px 9px;border-radius:999px}
+.ribbon.closed{background:#90a8a2}
+.ctag{display:inline-block;font-size:10.5px;font-weight:800;color:#1f6b5c;background:#d6f3e6;padding:3px 9px;border-radius:6px;text-transform:uppercase;letter-spacing:.4px}
+.ctitle{font-family:var(--h);font-size:16.5px;font-weight:800;margin:9px 0 2px}
+.cmeta{font-size:12.5px;color:var(--muted)}
+.prow{display:flex;align-items:baseline;gap:8px;margin-top:9px;flex-wrap:wrap}
+.price{font-family:var(--h);font-size:20px;font-weight:800}
+.old{font-size:13px;color:#9bb3ad;text-decoration:line-through}
+.save{font-size:11.5px;font-weight:800;color:var(--ok);background:#e4f8ef;padding:3px 7px;border-radius:6px}
+.pbar{height:8px;background:#e9f2ee;border-radius:99px;margin-top:11px;overflow:hidden}
+.pfill{height:100%;background:linear-gradient(90deg,#0bbf78,#06b6d4);border-radius:99px;transition:width .3s}
+.pinfo{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-top:6px;font-weight:600}
+.btn{display:block;width:100%;margin-top:12px;border:none;border-radius:11px;padding:12px;font-family:var(--h);font-size:14.5px;font-weight:800;cursor:pointer}
+.btn-join{background:var(--pop);color:#fff}
+.btn-leave{background:#eef3f2;color:#1f6b5c;border:1.5px solid var(--brand)}
+.btn[disabled]{opacity:.5;cursor:default}
+.fab{position:fixed;right:18px;bottom:22px;background:var(--brand);color:#fff;border:none;border-radius:16px;padding:14px 18px;font-family:var(--h);font-size:14px;font-weight:800;box-shadow:0 10px 24px rgba(10,50,45,.35);cursor:pointer;z-index:20}
+.empty{text-align:center;color:var(--muted);padding:30px 10px;font-size:14px}
+.note{background:#fff8ee;border:1px solid #f3e2c4;color:#7a5a1a;border-radius:12px;padding:14px;font-size:13.5px;margin-top:14px}
+/* modal */
+.ov{position:fixed;inset:0;background:rgba(6,30,27,.55);display:none;align-items:flex-end;justify-content:center;z-index:50}
+.ov.on{display:flex}
+.sheet{background:#fff;width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:20px 18px 26px;max-height:90vh;overflow:auto}
+.sheet h2{font-family:var(--h);font-size:19px;margin:0 0 14px}
+label{display:block;font-weight:600;font-size:13px;margin:12px 0 4px}
+input,select{width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;font-size:15px;font-family:var(--b);background:#fff;color:var(--fg)}
+input:focus,select:focus{outline:none;border-color:var(--brand)}
+.two{display:flex;gap:10px}.two>div{flex:1}
+.actions{display:flex;gap:10px;margin-top:18px}
+.actions button{flex:1;border:none;border-radius:11px;padding:13px;font-family:var(--h);font-weight:800;font-size:15px;cursor:pointer}
+.bcancel{background:#eef3f2;color:#56756f}
+.bsave{background:var(--brand);color:#fff}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#0e3b36;color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;font-weight:600;z-index:80;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90%}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="wrap" style="padding:0 2px">
+    <div class="brow">
+      <div class="logo"><img src="/brand-logo.png" alt=""></div>
+      <div><div class="bname">AuFish</div><div class="btag">MERCADO COLETIVO</div></div>
+    </div>
+    <div class="h1">Insumos em grupo</div>
+    <div class="sub">Junte-se a quem está perto e pague menos no frete 🚚</div>
+  </div>
+</div>
+
+<div class="cats" id="cats"></div>
+
+<div class="wrap">
+  <div id="conteudo"><div class="empty">Carregando…</div></div>
+</div>
+
+<button class="fab" id="fab">＋ Abrir compra</button>
+
+<!-- Modal criar grupo -->
+<div class="ov" id="ov">
+  <div class="sheet">
+    <h2>Abrir compra em grupo</h2>
+    <label>O que é? (ex.: Ração Tilápia 32% · saco 25kg)</label>
+    <input id="f_titulo" placeholder="Título do insumo">
+    <label>Categoria</label>
+    <select id="f_cat">
+      <option value="insumo">Insumo (ração, corretivo, fertilizante…)</option>
+      <option value="equipamento">Equipamento</option>
+      <option value="alevino">Alevinos</option>
+      <option value="tecnologia">Tecnologia</option>
+      <option value="servico">Serviço</option>
+    </select>
+    <div class="two">
+      <div><label>Preço normal (R$)</label><input id="f_cheio" type="number" inputmode="decimal" placeholder="156"></div>
+      <div><label>Preço no grupo (R$)</label><input id="f_grupo" type="number" inputmode="decimal" placeholder="128"></div>
+    </div>
+    <div class="two">
+      <div><label>Unidade</label><input id="f_unid" placeholder="saco 25kg"></div>
+      <div><label>Meta (pessoas p/ fechar)</label><input id="f_meta" type="number" inputmode="numeric" placeholder="10" value="5"></div>
+    </div>
+    <div class="two">
+      <div><label>Cidade</label><input id="f_mun" placeholder="Sua cidade"></div>
+      <div><label>UF</label><input id="f_uf" maxlength="2" placeholder="RN"></div>
+    </div>
+    <label>Fecha em (data)</label>
+    <input id="f_prazo" type="date">
+    <div class="actions">
+      <button class="bcancel" id="cancelar">Cancelar</button>
+      <button class="bsave" id="salvar">Abrir compra</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+let sb=null, user=null, grupos=[], parts=[], catAtiva='todas';
+const el=id=>document.getElementById(id);
+const toast=(m)=>{const t=el('toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2600);};
+const reais=v=>v==null?'—':'R$ '+Number(v).toLocaleString('pt-BR',{minimumFractionDigits:0,maximumFractionDigits:0});
+
+async function boot(){
+  const cfg=window.RAS_CONFIG||{};
+  if(!cfg.supabaseUrl||!cfg.supabaseAnonKey){ el('conteudo').innerHTML='<div class="note">App sem configuração de nuvem.</div>'; return; }
+  const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm');
+  sb = createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, { auth:{ persistSession:true, autoRefreshToken:true } });
+  const { data } = await sb.auth.getUser();
+  user = data && data.user;
+  if(!user){
+    el('conteudo').innerHTML='<div class="note">Você precisa estar <b>logado no app AuFish</b> (neste navegador) pra usar o Mercado. Entre no app e volte aqui. 🐟</div>';
+    el('fab').style.display='none';
+    return;
+  }
+  montarCategorias();
+  await carregar();
+}
+
+const CATS=[['todas','Todas'],['insumo','Insumos'],['equipamento','Equipamentos'],['alevino','Alevinos'],['tecnologia','Tecnologia'],['servico','Serviços']];
+function montarCategorias(){
+  el('cats').innerHTML=CATS.map(([id,lb])=>`<button class="chip ${id===catAtiva?'on':'off'}" data-cat="${id}">${lb}</button>`).join('');
+  el('cats').querySelectorAll('.chip').forEach(c=>c.onclick=()=>{catAtiva=c.dataset.cat;montarCategorias();render();});
+}
+
+async function carregar(){
+  const [g,p]=await Promise.all([
+    sb.from('mercado_grupos').select('*').eq('status','aberto').order('criado_em',{ascending:false}),
+    sb.from('mercado_participantes').select('grupo_id,user_id,quantidade')
+  ]);
+  if(g.error){ el('conteudo').innerHTML='<div class="note">Erro ao carregar: '+g.error.message+'</div>'; return; }
+  grupos=g.data||[]; parts=p.data||[];
+  render();
+}
+
+function contarGrupo(id){ return parts.filter(x=>x.grupo_id===id).length; }
+function souMembro(id){ return parts.some(x=>x.grupo_id===id && x.user_id===user.id); }
+
+function render(){
+  const lista=grupos.filter(g=>catAtiva==='todas'||g.categoria===catAtiva);
+  if(!lista.length){
+    el('conteudo').innerHTML='<div class="sec">Compras abertas</div><div class="empty">Nenhuma compra em grupo aberta ainda nesta categoria.<br><br>Seja o primeiro: toque em <b>＋ Abrir compra</b> 👇</div>';
+    return;
+  }
+  el('conteudo').innerHTML='<div class="sec">Compras abertas perto de você</div>'+lista.map(g=>{
+    const n=contarGrupo(g.id), meta=g.meta||1, pct=Math.min(100,Math.round(n/meta*100)), faltam=Math.max(0,meta-n);
+    const membro=souMembro(g.id);
+    const economia=(g.preco_cheio&&g.preco_grupo)?Math.round((1-g.preco_grupo/g.preco_cheio)*100):0;
+    const prazo=g.prazo?new Date(g.prazo):null;
+    const dias=prazo?Math.ceil((prazo-new Date())/864e5):null;
+    return `<div class="card">
+      ${dias!=null?`<div class="ribbon ${dias<0?'closed':''}">${dias<0?'ENCERRADO':dias===0?'FECHA HOJE':'FECHA EM '+dias+' DIA'+(dias>1?'S':'')}</div>`:''}
+      <span class="ctag">${g.categoria||'insumo'}</span>
+      <div class="ctitle">${esc(g.titulo)}</div>
+      <div class="cmeta">${g.municipio?esc(g.municipio)+(g.uf?' · '+esc(g.uf):''):'Região a combinar'} · rateio de frete</div>
+      <div class="prow">
+        <span class="price">${reais(g.preco_grupo)}</span>
+        ${g.preco_cheio?`<span class="old">${reais(g.preco_cheio)}</span>`:''}
+        ${economia>0?`<span class="save">−${economia}%</span>`:''}
+        ${g.unidade?`<span class="cmeta">/ ${esc(g.unidade)}</span>`:''}
+      </div>
+      <div class="pbar"><div class="pfill" style="width:${pct}%"></div></div>
+      <div class="pinfo"><span>${n} de ${meta} no grupo</span><span>${faltam>0?'faltam '+faltam:'meta atingida! 🎉'}</span></div>
+      <button class="btn ${membro?'btn-leave':'btn-join'}" data-id="${g.id}" data-act="${membro?'sair':'entrar'}">${membro?'Sair do grupo':'Entrar no grupo'}</button>
+    </div>`;
+  }).join('');
+  el('conteudo').querySelectorAll('.btn[data-id]').forEach(b=>b.onclick=()=>toggle(b.dataset.id,b.dataset.act,b));
+}
+
+async function toggle(id,act,btn){
+  btn.disabled=true;
+  if(act==='entrar'){
+    const { error }=await sb.from('mercado_participantes').insert({ grupo_id:id, quantidade:1 });
+    if(error){ toast('Erro: '+error.message); btn.disabled=false; return; }
+    toast('Você entrou no grupo! 🤝');
+  }else{
+    const { error }=await sb.from('mercado_participantes').delete().eq('grupo_id',id);
+    if(error){ toast('Erro: '+error.message); btn.disabled=false; return; }
+    toast('Você saiu do grupo.');
+  }
+  await carregar();
+}
+
+// criar grupo
+el('fab').onclick=()=>el('ov').classList.add('on');
+el('cancelar').onclick=()=>el('ov').classList.remove('on');
+el('ov').onclick=(e)=>{ if(e.target===el('ov')) el('ov').classList.remove('on'); };
+el('salvar').onclick=async()=>{
+  const titulo=el('f_titulo').value.trim();
+  if(!titulo){ toast('Dê um título pra compra.'); return; }
+  const g={
+    titulo, categoria:el('f_cat').value,
+    preco_cheio:num(el('f_cheio').value), preco_grupo:num(el('f_grupo').value),
+    unidade:el('f_unid').value.trim()||null, meta:parseInt(el('f_meta').value)||5,
+    municipio:el('f_mun').value.trim()||null, uf:(el('f_uf').value.trim()||null)&&el('f_uf').value.trim().toUpperCase(),
+    prazo:el('f_prazo').value?new Date(el('f_prazo').value+'T23:59:59').toISOString():null,
+    status:'aberto'
+  };
+  el('salvar').disabled=true;
+  const { data, error }=await sb.from('mercado_grupos').insert(g).select().single();
+  el('salvar').disabled=false;
+  if(error){ toast('Erro: '+error.message); return; }
+  // organizador já entra no próprio grupo
+  if(data) await sb.from('mercado_participantes').insert({ grupo_id:data.id, quantidade:1 });
+  el('ov').classList.remove('on');
+  ['f_titulo','f_cheio','f_grupo','f_unid','f_mun','f_uf','f_prazo'].forEach(i=>el(i).value='');
+  toast('Compra aberta! Agora é chamar a galera. 🎉');
+  await carregar();
+};
+
+function num(v){ v=parseFloat(String(v).replace(',','.')); return isNaN(v)?null:v; }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+boot();
+</script>
+<script src="/config.js"></script>
+</body>
+</html>
