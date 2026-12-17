@@ -67,6 +67,13 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--b);line-hei
 .fab{position:fixed;right:18px;bottom:22px;background:var(--brand);color:#fff;border:none;border-radius:16px;padding:14px 18px;font-family:var(--h);font-size:14px;font-weight:800;box-shadow:0 10px 24px rgba(10,50,45,.35);cursor:pointer;z-index:20}
 .empty{text-align:center;color:var(--muted);padding:30px 10px;font-size:14px}
 .note{background:#fff8ee;border:1px solid #f3e2c4;color:#7a5a1a;border-radius:12px;padding:14px;font-size:13.5px;margin-top:14px}
+.aviso{background:#e4f8ef;border:1px solid #bfe8d3;color:#0e5a40;border-radius:14px;padding:13px 15px;margin:14px 0 2px;font-size:13.5px;line-height:1.45}
+.rotag{color:#0e5a40!important;background:#d6f3e6!important}
+.frete{font-size:12px;color:#4a6b64;margin-top:9px;background:#f2f8f6;border-radius:8px;padding:7px 10px}
+.frete b{color:#0e5a40}
+.card.bateu{border-color:#0bbf78;box-shadow:0 0 0 2px #d6f3e6}
+.metahit{margin-top:10px;font-size:12.5px;font-weight:700;color:#0e5a40;background:#e4f8ef;border-radius:9px;padding:8px 11px;text-align:center}
+.btn-fechar{background:#0e3b36;color:#fff;margin-top:8px}
 /* modal */
 .ov{position:fixed;inset:0;background:rgba(6,30,27,.55);display:none;align-items:flex-end;justify-content:center;z-index:50}
 .ov.on{display:flex}
@@ -195,6 +202,8 @@ function pedirLoc(cb){
   navigator.geolocation.getCurrentPosition(p=>{
     myLoc={lat:r2(p.coords.latitude), lng:r2(p.coords.longitude)};
     try{ localStorage.setItem('aufish-merc-loc', JSON.stringify(myLoc)); }catch(e){}
+    // atualiza minha localização nos grupos em que já entrei (pra contar na rota)
+    try{ if(sb&&user) sb.from('mercado_participantes').update({lat:myLoc.lat,lng:myLoc.lng}).eq('user_id',user.id).then(()=>carregar()); }catch(e){}
     marcarLocAtiva(); render(); desenharMapa();
     if(typeof cb==='function') cb(myLoc);
   }, err=>{
@@ -234,7 +243,7 @@ function desenharMapa(){
 async function carregar(){
   const [g,p]=await Promise.all([
     sb.from('mercado_grupos').select('*').eq('status','aberto').order('criado_em',{ascending:false}),
-    sb.from('mercado_participantes').select('grupo_id,user_id,quantidade')
+    sb.from('mercado_participantes').select('grupo_id,user_id,quantidade,lat,lng')
   ]);
   if(g.error){ el('conteudo').innerHTML='<div class="note">Erro ao carregar: '+g.error.message+'</div>'; return; }
   grupos=g.data||[]; parts=p.data||[];
@@ -243,6 +252,9 @@ async function carregar(){
 
 function contarGrupo(id){ return parts.filter(x=>x.grupo_id===id).length; }
 function souMembro(id){ return parts.some(x=>x.grupo_id===id && x.user_id===user.id); }
+// quantos participantes DESTE grupo estão na minha rota (perto de mim)
+function naRotaGrupo(id){ if(!myLoc) return null; return parts.filter(x=>x.grupo_id===id && x.lat!=null && x.lng!=null && km(myLoc.lat,myLoc.lng,x.lat,x.lng)<=RAIO_ROTA).length; }
+function souDono(g){ return g.organizador===user.id; }
 
 function render(){
   let lista=grupos.filter(g=>catAtiva==='todas'||g.categoria===catAtiva);
@@ -254,44 +266,67 @@ function render(){
     return;
   }
   const naRota=myLoc?lista.filter(g=>g._km!=null&&g._km<=RAIO_ROTA).length:0;
+  // AVISO automático: compras em que eu entrei e que bateram a meta
+  const fechados=grupos.filter(g=>souMembro(g.id)&&contarGrupo(g.id)>=(g.meta||1));
+  const aviso=fechados.length?`<div class="aviso">✅ <b>${fechados.length===1?'Uma compra sua bateu a meta':fechados.length+' compras suas bateram a meta'}!</b> ${esc(fechados.map(g=>g.titulo).join(' · '))} — hora de fechar o pedido com o fornecedor. 🎉</div>`:'';
   const cab=`<div class="sec"><span>Compras abertas${myLoc?' perto de você':''}</span>${naRota?`<span class="rota">🟢 ${naRota} na sua rota</span>`:''}</div>`;
-  el('conteudo').innerHTML=cab+lista.map(g=>{
+  el('conteudo').innerHTML=aviso+cab+lista.map(g=>{
     const n=contarGrupo(g.id), meta=g.meta||1, pct=Math.min(100,Math.round(n/meta*100)), faltam=Math.max(0,meta-n);
     const membro=souMembro(g.id);
     const economia=(g.preco_cheio&&g.preco_grupo)?Math.round((1-g.preco_grupo/g.preco_cheio)*100):0;
     const prazo=g.prazo?new Date(g.prazo):null;
     const dias=prazo?Math.ceil((prazo-new Date())/864e5):null;
     const dkm=g._km!=null?`<span class="km">📍 ${g._km<1?'menos de 1':Math.round(g._km)} km${g._km<=RAIO_ROTA?' · na sua rota':''}</span>`:'';
-    return `<div class="card">
+    const rota=naRotaGrupo(g.id);            // participantes perto de mim
+    const bateu=n>=meta;                      // meta atingida
+    const dono=souDono(g);
+    const freteTxt=rota&&rota>1?`🚚 <b>${rota} na sua rota</b> — frete rateado entre vocês (quanto mais perto, menor por pessoa)`:(n>1?`🚚 frete rateado entre ${n} participantes`:`🚚 frete rateado quando mais gente entrar`);
+    return `<div class="card${bateu?' bateu':''}">
       ${dias!=null?`<div class="ribbon ${dias<0?'closed':''}">${dias<0?'ENCERRADO':dias===0?'FECHA HOJE':'FECHA EM '+dias+' DIA'+(dias>1?'S':'')}</div>`:''}
-      <span class="ctag">${g.categoria||'insumo'}</span>${dkm}
+      <span class="ctag">${g.categoria||'insumo'}</span>${dkm}${rota?`<span class="km rotag">🟢 ${rota} na sua rota</span>`:''}
       <div class="ctitle">${esc(g.titulo)}</div>
-      <div class="cmeta">${g.municipio?esc(g.municipio)+(g.uf?' · '+esc(g.uf):''):'Região a combinar'} · rateio de frete</div>
+      <div class="cmeta">${g.municipio?esc(g.municipio)+(g.uf?' · '+esc(g.uf):''):'Região a combinar'}</div>
       <div class="prow">
         <span class="price">${reais(g.preco_grupo)}</span>
         ${g.preco_cheio?`<span class="old">${reais(g.preco_cheio)}</span>`:''}
         ${economia>0?`<span class="save">−${economia}%</span>`:''}
         ${g.unidade?`<span class="cmeta">/ ${esc(g.unidade)}</span>`:''}
       </div>
+      <div class="frete">${freteTxt}</div>
       <div class="pbar"><div class="pfill" style="width:${pct}%"></div></div>
       <div class="pinfo"><span>${n} de ${meta} no grupo</span><span>${faltam>0?'faltam '+faltam:'meta atingida! 🎉'}</span></div>
+      ${bateu?`<div class="metahit">🎉 Meta atingida — já dá pra fechar o pedido${dono?' e o frete':''}.</div>`:''}
       <button class="btn ${membro?'btn-leave':'btn-join'}" data-id="${g.id}" data-act="${membro?'sair':'entrar'}">${membro?'Sair do grupo':'Entrar no grupo'}</button>
+      ${dono?`<button class="btn btn-fechar" data-fechar="${g.id}">Fechar compra${bateu?' ✅':''}</button>`:''}
     </div>`;
   }).join('');
   el('conteudo').querySelectorAll('.btn[data-id]').forEach(b=>b.onclick=()=>toggle(b.dataset.id,b.dataset.act,b));
+  el('conteudo').querySelectorAll('.btn[data-fechar]').forEach(b=>b.onclick=()=>fecharCompra(b.dataset.fechar,b));
 }
 
 async function toggle(id,act,btn){
   btn.disabled=true;
   if(act==='entrar'){
-    const { error }=await sb.from('mercado_participantes').insert({ grupo_id:id, quantidade:1 });
+    const row={ grupo_id:id, quantidade:1 };
+    if(myLoc){ row.lat=myLoc.lat; row.lng=myLoc.lng; }
+    const { error }=await sb.from('mercado_participantes').insert(row);
     if(error){ toast('Erro: '+error.message); btn.disabled=false; return; }
-    toast('Você entrou no grupo! 🤝');
+    toast(myLoc?'Você entrou no grupo! 🤝':'Entrou! Ative a localização pra entrar na rota 📍');
   }else{
     const { error }=await sb.from('mercado_participantes').delete().eq('grupo_id',id);
     if(error){ toast('Erro: '+error.message); btn.disabled=false; return; }
     toast('Você saiu do grupo.');
   }
+  await carregar();
+}
+
+async function fecharCompra(id,btn){
+  const g=grupos.find(x=>x.id===id); if(!g) return;
+  if(!confirm('Fechar esta compra? Ela sai da lista de compras abertas e você combina a entrega/frete com quem entrou.')) return;
+  btn.disabled=true;
+  const { error }=await sb.from('mercado_grupos').update({status:'fechado'}).eq('id',id);
+  if(error){ toast('Erro: '+error.message); btn.disabled=false; return; }
+  toast('Compra fechada! Agora é combinar a entrega. 🚚');
   await carregar();
 }
 
@@ -317,7 +352,7 @@ el('salvar').onclick=async()=>{
   const { data, error }=await sb.from('mercado_grupos').insert(g).select().single();
   el('salvar').disabled=false;
   if(error){ toast('Erro: '+error.message); return; }
-  if(data){ await sb.from('mercado_participantes').insert({grupo_id:data.id,quantidade:1}); }
+  if(data){ const r={grupo_id:data.id,quantidade:1}; if(loc){r.lat=loc.lat;r.lng=loc.lng;} await sb.from('mercado_participantes').insert(r); }
   el('ov').classList.remove('on');
   ['f_titulo','f_cheio','f_grupo','f_unid','f_mun','f_uf','f_prazo'].forEach(i=>el(i).value='');
   formLoc=null; el('f_locbtn').textContent='📍 Usar minha localização (marca no mapa)'; el('f_locbtn').classList.remove('set');
