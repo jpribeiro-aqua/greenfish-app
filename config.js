@@ -8,5 +8,10 @@ window.RAS_CONFIG = {
   /* Versão básica no celular: false = só login de usuário; a administração aparece como "versão avançada" bloqueada.
      Para liberar a administração também no celular, troque para true. */
   adminNoCelular: true,
-  appUrl: "https://augreenfish.com.br/"
+  appUrl: "https://augreenfish.com.br/",
+
+  /* Link de pagamento Cakto para PEDIDOS AVULSOS (comanda pessoal, aba Mercado).
+     Cole aqui o link do seu produto Cakto para o botao "Pagar pelo Cakto" aparecer.
+     Deixe em branco ("") para esconder o botao. */
+  pedidoCakto: ""
 };
