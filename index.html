@@ -27,7 +27,7 @@
 (()=>{const vistos=new Set();let box=null;function mostra(msg){msg=String(msg||"erro desconhecido").slice(0,600);if(vistos.has(msg)||vistos.size>8)return;vistos.add(msg);
   if(!box){box=document.createElement("div");box.id="gf-err";box.setAttribute("role","alert");document.body.appendChild(box)}
   const it=document.createElement("div");it.className="gf-err-it";it.innerHTML='<b>⚠️ Erro no app</b><code></code><span><button type="button" data-c>📋 Copiar</button><button type="button" data-x aria-label="Fechar">✕</button></span>';
-  it.querySelector("code").textContent=msg;const ver="ras-v461";
+  it.querySelector("code").textContent=msg;const ver="ras-v462";
   it.querySelector("[data-c]").onclick=e=>{const t="AuFish "+ver+" · aba "+(location.hash||"")+" · "+navigator.userAgent.slice(0,80)+"\n"+msg;const b=e.target,ok=()=>{b.textContent="✓ Copiado"},alt=()=>{try{const a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;left:-9999px";document.body.appendChild(a);a.select();const r=document.execCommand("copy");a.remove();if(r)ok();else b.textContent="Selecione e copie o texto"}catch(_){b.textContent="Selecione e copie o texto"}};
   try{const p=navigator.clipboard&&navigator.clipboard.writeText(t);if(p&&p.then)p.then(ok,alt);else alt()}catch(_){alt()}};
   it.querySelector("[data-x]").onclick=()=>it.remove();box.appendChild(it)}
@@ -5902,7 +5902,8 @@ function montaMapa(){const box=document.getElementById("mk-lmap");if(!box||!LF)r
     MAP.on("click",ev=>{if(modo==="add"){const c=addCliente({lat:ev.latlng.lat,lon:ev.latlng.lng,nome:"Novo cliente"});modo="nav";envDraw();setTimeout(()=>{const i=document.getElementById("mk-ed-nome");if(i){i.focus();i.select()}},50)}
       else if(modo==="local"&&!fixado()&&recFeito()){S.crm.local={lat:ev.latlng.lat,lon:ev.latlng.lng,nome:"Local escolhido no mapa"};modo="nav";grava();envDraw()}});
     LY={raio:LF.layerGroup().addTo(MAP),prosp:LF.layerGroup().addTo(MAP),rota:LF.layerGroup().addTo(MAP),funil:LF.layerGroup().addTo(MAP),emp:LF.layerGroup().addTo(MAP),cat:LF.layerGroup().addTo(MAP),sel:LF.layerGroup().addTo(MAP)};
-    setTimeout(()=>{MAP.invalidateSize();enquadra()},80)}
+    setTimeout(()=>{MAP.invalidateSize();enquadra()},80);
+    try{if(window.ResizeObserver&&!MAP._gfRO){MAP._gfRO=new ResizeObserver(function(){clearTimeout(MAP._gfRT);MAP._gfRT=setTimeout(function(){try{MAP.invalidateSize()}catch(e){}},140)});MAP._gfRO.observe(box)}}catch(e){}}
   camadas()}
 function enquadra(){if(!MAP)return;const pts=[];const L0=localEmp();if(L0)pts.push([L0.lat,L0.lon]);S.crm.clientes.forEach(c=>pts.push([c.lat,c.lon]));(S.res&&S.res.pts||[]).forEach(p=>pts.push([p.lat,p.lon]));if(pts.length>1)MAP.fitBounds(pts,{padding:[30,30],maxZoom:14});else if(pts.length)MAP.setView(pts[0],12)}
 // v113: rota do ponto de venda até o ponto selecionado no mapa (cliente, fornecedor ou concorrente) — estradas pelo OSRM, com linha reta × fator de estrada como reserva
@@ -11758,7 +11759,7 @@ if(hospedado){
       if(document.querySelector("input:focus,textarea:focus,select:focus"))avisoVersao(null);else location.reload()});
     window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{
       const up=()=>r.update().catch(()=>{});setInterval(up,15*60000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){up();confereVersao()}})}).catch(()=>{}));}
-  const APP_VERSAO="ras-v461";
+  const APP_VERSAO="ras-v462";
   function avisoVersao(nova){let b=document.getElementById("ver-aviso");if(!b){b=document.createElement("div");b.id="ver-aviso";b.className="ver-aviso";document.body.appendChild(b)}
     b.innerHTML=`<span>Há uma versão nova do app${nova?" ("+nova+")":""}.</span><button type="button" class="btn solid" id="ver-ok">Atualizar agora</button>`;
     b.querySelector("#ver-ok").addEventListener("click",()=>{b.querySelector("#ver-ok").textContent="Atualizando…";forcaAtualizar()})}
