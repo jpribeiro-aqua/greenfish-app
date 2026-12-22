@@ -27,7 +27,7 @@
 (()=>{const vistos=new Set();let box=null;function mostra(msg){msg=String(msg||"erro desconhecido").slice(0,600);if(vistos.has(msg)||vistos.size>8)return;vistos.add(msg);
   if(!box){box=document.createElement("div");box.id="gf-err";box.setAttribute("role","alert");document.body.appendChild(box)}
   const it=document.createElement("div");it.className="gf-err-it";it.innerHTML='<b>⚠️ Erro no app</b><code></code><span><button type="button" data-c>📋 Copiar</button><button type="button" data-x aria-label="Fechar">✕</button></span>';
-  it.querySelector("code").textContent=msg;const ver="ras-v462";
+  it.querySelector("code").textContent=msg;const ver="ras-v463";
   it.querySelector("[data-c]").onclick=e=>{const t="AuFish "+ver+" · aba "+(location.hash||"")+" · "+navigator.userAgent.slice(0,80)+"\n"+msg;const b=e.target,ok=()=>{b.textContent="✓ Copiado"},alt=()=>{try{const a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;left:-9999px";document.body.appendChild(a);a.select();const r=document.execCommand("copy");a.remove();if(r)ok();else b.textContent="Selecione e copie o texto"}catch(_){b.textContent="Selecione e copie o texto"}};
   try{const p=navigator.clipboard&&navigator.clipboard.writeText(t);if(p&&p.then)p.then(ok,alt);else alt()}catch(_){alt()}};
   it.querySelector("[data-x]").onclick=()=>it.remove();box.appendChild(it)}
@@ -1096,6 +1096,7 @@ body.has-bnav .imp-box{bottom:76px}
     <button type="button" class="tab" role="tab" id="tab-merc" aria-controls="view-merc" data-view="merc">Camada de mercado</button>
     <button type="button" class="tab" role="tab" id="tab-coletivo" aria-controls="view-coletivo" data-view="coletivo">Mercado Coletivo</button>
     <button type="button" class="tab" role="tab" id="tab-funil" aria-controls="view-funil" data-view="funil">🎯 Funil de leads</button>
+    <button type="button" class="tab" role="tab" id="tab-fabricas" aria-controls="view-fabricas" data-view="fabricas">🏭 Fábricas &amp; preços</button>
     <button type="button" class="tab" role="tab" id="tab-benef" aria-controls="view-benef" data-view="benef">Beneficiamento do pescado</button>
     <button type="button" class="tab" role="tab" id="tab-fin" aria-controls="view-fin" data-view="fin">Financeiro</button>
     <button type="button" class="tab" role="tab" id="tab-proj" aria-controls="view-proj" data-view="proj">Projetos</button>
@@ -1117,6 +1118,7 @@ body.has-bnav .imp-box{bottom:76px}
 <style>/* Mercado: aba embutida normal, conteudo responsivo na propria pagina */</style>
   <div class="dash" id="view-coletivo" role="tabpanel" aria-labelledby="tab-coletivo" hidden><iframe id="coletivo-frame" title="Mercado Coletivo: compras em grupo" loading="lazy" allow="geolocation" data-src="mercado/" style="display:block;width:100%;min-height:86vh;border:0;border-radius:0;background:var(--bg)"></iframe></div>
   <div class="dash" id="view-funil" role="tabpanel" aria-labelledby="tab-funil" hidden><div id="funil-root"></div></div>
+  <div class="dash" id="view-fabricas" role="tabpanel" aria-labelledby="tab-fabricas" hidden><div id="fabricas-root"></div></div>
   <div class="dash" id="view-benef" role="tabpanel" aria-labelledby="tab-benef" hidden></div>
   <div class="dash" id="view-fin" role="tabpanel" aria-labelledby="tab-fin" hidden></div>
   <div class="dash" id="view-gest" role="tabpanel" aria-labelledby="tab-gest" hidden></div>
@@ -5265,7 +5267,7 @@ function drawPlan(){
 }
 
 /* ---------- Abas ---------- */
-const VIEWS=["local","calc","aqua","bio","racao","dash","repro","correcao","topo","gest","dados","merc","benef","fin","coletivo","funil","proj","users"];
+const VIEWS=["local","calc","aqua","bio","racao","dash","repro","correcao","topo","gest","dados","merc","benef","fin","coletivo","funil","fabricas","proj","users"];
 function setView(v){
   if(!VIEWS.includes(v)) v="calc";
   document.querySelectorAll(".tab").forEach(t=>{const on=t.dataset.view===v;t.setAttribute("aria-selected",String(on));t.tabIndex=on?0:-1});
@@ -5285,6 +5287,7 @@ function setView(v){
   document.getElementById("view-users").hidden=v!=="users";
   {const _vc=document.getElementById("view-coletivo");if(_vc)_vc.hidden=v!=="coletivo";}
   {const _vf=document.getElementById("view-funil");if(_vf)_vf.hidden=v!=="funil";}
+  {const _vfb=document.getElementById("view-fabricas");if(_vfb)_vfb.hidden=v!=="fabricas";}
   if(v==="coletivo"){const _cf=document.getElementById("coletivo-frame");if(_cf&&!_cf.getAttribute("src")&&_cf.dataset.src){_cf.setAttribute("src",_cf.dataset.src)}}
   const _sv=(window.__svSeq=(window.__svSeq||0)+1);
   const _draw=()=>{if(_sv!==window.__svSeq)return;try{
@@ -5302,6 +5305,7 @@ function setView(v){
     else if(v==="proj"&&window.drawProj)drawProj();
     else if(v==="users"&&window.drawUsers)drawUsers();
     else if(v==="funil"&&window.drawFunil)drawFunil();
+    else if(v==="fabricas"&&window.drawFabricas)drawFabricas();
   }catch(e){}};
   requestAnimationFrame(_draw);
 }
@@ -9834,10 +9838,10 @@ function abasPermitidas(){
   if(Auth.user()&&rd(LPLANO,{})[Auth.user()]==="avancada")return null;
   const u=Auth.user(),m=rd(LABAS,{});return u&&Array.isArray(m[u])?m[u]:rd(LABASP,PADRAO0);
 }
-const sempre=v=>v==="proj"||v==="users"||v==="coletivo"||v==="funil";
+const sempre=v=>v==="proj"||v==="users"||v==="coletivo"||v==="funil"||v==="fabricas";
 /* conta na nuvem sem aprovação (ou sem login): só a aba Usuários e acesso, com o aviso de aguardando aprovação */
 function bloqueado(){if(st.mode!=="nuvem")return false;if(!Auth.ok())return true;if(prazoBloq()||pagBloq())return true;if(st.owner)return false;return !window.projGate().ok}
-window.abaPermitida=v=>{if(/[?&](essencial=1|pacote=essencial)/.test(location.search))return v==="proj"||v==="users"||v==="calc"||v==="coletivo"||v==="funil"||PADRAO0.includes(v);if(bloqueado())return v==="users";const p=abasPermitidas();if(sempre(v)||!p)return true;if(SO_ADMIN.includes(v)&&!(st.mode==="nuvem"&&st.owner&&Auth.ok()))return false;return p.includes(v)};
+window.abaPermitida=v=>{if(/[?&](essencial=1|pacote=essencial)/.test(location.search))return v==="proj"||v==="users"||v==="calc"||v==="coletivo"||v==="funil"||v==="fabricas"||PADRAO0.includes(v);if(bloqueado())return v==="users";const p=abasPermitidas();if(sempre(v)||!p)return true;if(SO_ADMIN.includes(v)&&!(st.mode==="nuvem"&&st.owner&&Auth.ok()))return false;return p.includes(v)};
 function aplicarAbas(){
   const ok=window.abaPermitida;
   document.querySelectorAll(".tab[data-view]").forEach(t=>t.hidden=!ok(t.dataset.view));
@@ -11759,7 +11763,7 @@ if(hospedado){
       if(document.querySelector("input:focus,textarea:focus,select:focus"))avisoVersao(null);else location.reload()});
     window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{
       const up=()=>r.update().catch(()=>{});setInterval(up,15*60000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){up();confereVersao()}})}).catch(()=>{}));}
-  const APP_VERSAO="ras-v462";
+  const APP_VERSAO="ras-v463";
   function avisoVersao(nova){let b=document.getElementById("ver-aviso");if(!b){b=document.createElement("div");b.id="ver-aviso";b.className="ver-aviso";document.body.appendChild(b)}
     b.innerHTML=`<span>Há uma versão nova do app${nova?" ("+nova+")":""}.</span><button type="button" class="btn solid" id="ver-ok">Atualizar agora</button>`;
     b.querySelector("#ver-ok").addEventListener("click",()=>{b.querySelector("#ver-ok").textContent="Atualizando…";forcaAtualizar()})}
@@ -17901,7 +17905,7 @@ async function carregaMeu(){const s=sb(),u=uid();if(!s||!u||dono()){if(MEU){MEU=
 /* ---------- o que muda para quem tem pacote ---------- */
 let origPerm=null;
 function embrulhaPerm(){if(!window.abaPermitida||window.abaPermitida.__pk)return;origPerm=window.abaPermitida;
-  const f=v=>{if(!origPerm(v))return false;const p=pac();if(!p||v==="users"||v==="proj"||v==="coletivo"||v==="funil")return true;return reais(p).includes(v)};f.__pk=1;window.abaPermitida=f}
+  const f=v=>{if(!origPerm(v))return false;const p=pac();if(!p||v==="users"||v==="proj"||v==="coletivo"||v==="funil"||v==="fabricas")return true;return reais(p).includes(v)};f.__pk=1;window.abaPermitida=f}
 function css(){const p=pac();let c="";if(p&&(p.abas.includes("gest")||p.abas.includes("diag"))){
     const top=[["geral",'[data-sec="geral"]'],["prop",'[data-sec="prop"]'],["dados",'[data-sec="dados"]'],["paineis",'button[data-sec]:not([data-sec="geral"]):not([data-sec="prop"]):not([data-sec="dados"])']];
     top.forEach(([k,s])=>{if(!parteOk("gest",k))c+=`#view-gest .ag-nav ${s}{display:none!important}`});
@@ -23747,6 +23751,176 @@ window.GF_FUNIL=(function(){
   window.drawFunil=function(){if(!S.carregado&&!S.carregando)carregar();else render();};
   window.gfFunilAddEmpresa=async function(emp){try{var lead={nome:emp.nome||emp.razao_social||"(empresa)",tipo:(emp.ramo==="racao"||emp.ramo==="agro")?"Loja de insumos":"Propriedade",municipio:emp.municipio||null,uf:emp.uf||null,etapa:"Prospecção",contato:emp.telefone||null,lat:emp.lat,lon:emp.lon,empresa_osm_id:emp.osm_id||null,fonte:"empresa",obs:emp.cnpj?("CNPJ "+emp.cnpj):null};return await salvar(lead);}catch(e){return false;}};
   return {carregar:carregar,salvar:salvar};
+})();
+
+</script>
+
+<style id="fab-css">
+#view-fabricas{padding:12px 14px}
+.fab-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.fab-card{border:1px solid var(--line,#e5e7eb);border-radius:12px;padding:12px;background:#fff}
+.fab-ch{display:flex;justify-content:space-between;align-items:flex-start;gap:6px}
+.fab-ch b{font-size:15px}
+.fab-meta{font-size:12px;color:var(--muted,#64748b);margin-top:4px;line-height:1.5}
+.fab-prc{font-size:12px;margin-top:8px}
+.fab-bts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.fab-cnpjrow{display:flex;gap:8px}
+.fab-cnpjrow input{flex:1}
+.fab-ovwide{width:min(760px,96vw)}
+.fab-ptab{width:100%;border-collapse:collapse;font-size:13px}
+.fab-ptab th,.fab-ptab td{border:1px solid var(--line,#e5e7eb);padding:6px 8px;text-align:center}
+.fab-ptab th.l,.fab-ptab td.l{text-align:left}
+.fab-ptab th small{display:block;font-weight:400;color:var(--muted,#64748b);font-size:10px}
+.fab-pin{width:100%;border:0;background:transparent;font:inherit;font-size:13px;text-align:right;padding:2px 4px}
+.fab-pin:focus{outline:2px solid var(--brand,#15803d);border-radius:4px}
+</style>
+
+<script>
+window.GF_FABRICAS=(function(){
+  var PRODUTOS=['Ração alevino 45% (saco 25kg)','Ração 40% inicial (saco 25kg)','Ração 36% crescimento (saco 25kg)','Ração 32% engorda (saco 25kg)','Ração 28% terminação (saco 25kg)'];
+  var FAIXAS=[{min:0,max:50,lab:'até 50 sacas'},{min:50,max:200,lab:'50–200 sacas'},{min:200,max:null,lab:'acima de 200'}];
+  var S={forn:[],precos:[],carregado:false,carregando:false,erro:'',ov:false,edit:null,precoFor:null,buscando:false};
+  function cfg(){return window.RAS_CONFIG||{};}
+  function base(){return (cfg().supabaseUrl||'').replace(/\/$/,'');}
+  function hdr(x){var k=cfg().supabaseAnonKey||'';var h={apikey:k,Authorization:'Bearer '+k};if(x)for(var p in x)h[p]=x[p];return h;}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c];});}
+  function E(id){return document.getElementById(id);}
+  function P(v){var s=String(v==null?'':v).trim();if(!s)return null;s=s.replace(/\s/g,'');if(/,/.test(s))s=s.replace(/\./g,'').replace(',','.');var n=parseFloat(s);return isFinite(n)?n:null;}
+  function fmtBR(n){return n==null?'':Number(n).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});}
+  function toast(t){var d=E('fab-toast');if(d){d.textContent=t;d.style.display='block';clearTimeout(d._t);d._t=setTimeout(function(){d.style.display='none';},3000);}}
+  async function carregar(force){
+    if(!base()||!cfg().supabaseAnonKey){S.erro='Configure a nuvem (Supabase) no config.js.';S.carregado=true;render();return;}
+    if(S.carregando)return;S.carregando=true;render();
+    try{
+      var r1=await fetch(base()+'/rest/v1/fornecedores?select=*&order=em.desc.nullslast&limit=2000',{headers:hdr()});
+      if(r1.status===404||r1.status===400){S.erro="As tabelas 'fornecedores'/'precos' ainda não existem — rode o SQL de sql/fornecedores.sql no Supabase.";S.forn=[];S.precos=[];}
+      else{var d1=await r1.json();S.forn=Array.isArray(d1)?d1:[];
+        var r2=await fetch(base()+'/rest/v1/precos?select=*&limit=8000',{headers:hdr()});var d2=await r2.json();S.precos=Array.isArray(d2)?d2:[];S.erro='';}
+    }catch(e){S.erro='Sem internet ou erro ao carregar.';}
+    S.carregando=false;S.carregado=true;render();
+  }
+  async function buscaCNPJ(cnpj){
+    var c=String(cnpj||'').replace(/\D/g,'');if(c.length!==14)return{err:'CNPJ precisa ter 14 dígitos.'};
+    try{var r=await fetch('https://brasilapi.com.br/api/cnpj/v1/'+c);if(!r.ok)return{err:'CNPJ não encontrado ('+r.status+').'};return{data:await r.json()};}catch(e){return{err:'Sem internet para consultar o CNPJ.'};}
+  }
+  async function geocode(q){
+    try{var r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(q),{headers:{Accept:'application/json'}});var d=await r.json();if(Array.isArray(d)&&d[0])return{lat:parseFloat(d[0].lat),lon:parseFloat(d[0].lon)};}catch(e){}return null;
+  }
+  async function salvarForn(f){
+    try{var url,method,body;
+      if(f.id){method='PATCH';url=base()+'/rest/v1/fornecedores?id=eq.'+f.id;var g=Object.assign({},f);delete g.id;g.updated_at=new Date().toISOString();body=JSON.stringify(g);}
+      else{method='POST';url=base()+'/rest/v1/fornecedores';var h=Object.assign({},f);h.em=Date.now();body=JSON.stringify(h);}
+      var r=await fetch(url,{method:method,headers:hdr({'Content-Type':'application/json',Prefer:'return=representation'}),body:body});
+      if(!r.ok){toast('Erro ao salvar: '+(await r.text()).slice(0,90));return false;}
+      toast('✓ Fábrica salva');await carregar(true);return true;
+    }catch(e){toast('Erro ao salvar (sem internet?)');return false;}
+  }
+  async function apagarForn(id){try{await fetch(base()+'/rest/v1/precos?fornecedor_id=eq.'+id,{method:'DELETE',headers:hdr()});await fetch(base()+'/rest/v1/fornecedores?id=eq.'+id,{method:'DELETE',headers:hdr()});toast('Fábrica excluída');await carregar(true);}catch(e){toast('Erro ao excluir');}}
+  async function salvarPrecos(fid,rows){
+    try{
+      await fetch(base()+'/rest/v1/precos?fornecedor_id=eq.'+fid,{method:'DELETE',headers:hdr()});
+      var ins=rows.filter(function(r){return r.preco!=null;}).map(function(r){r.em=Date.now();return r;});
+      if(ins.length){var r=await fetch(base()+'/rest/v1/precos',{method:'POST',headers:hdr({'Content-Type':'application/json'}),body:JSON.stringify(ins)});if(!r.ok){toast('Erro ao salvar preços: '+(await r.text()).slice(0,80));return false;}}
+      toast('✓ Preços salvos');await carregar(true);return true;
+    }catch(e){toast('Erro ao salvar preços');return false;}
+  }
+  function precosDe(fid){return S.precos.filter(function(p){return p.fornecedor_id===fid;});}
+  function precoCel(fid,prod,fx){var r=precosDe(fid).filter(function(p){return p.produto===prod&&(+p.faixa_min||0)===fx.min;})[0];return r?r.preco:null;}
+  // ---- render ----
+  function fornCard(f){
+    var pr=precosDe(f.id),np=pr.length;
+    var loc=[f.municipio,f.uf].filter(Boolean).join(' · ');
+    var min=np?Math.min.apply(null,pr.map(function(p){return +p.preco||1e9;})):null;
+    return '<div class="fab-card"><div class="fab-ch"><b>'+esc(f.nome_fantasia||f.nome||'(sem nome)')+'</b><button type="button" class="fnl-x" data-fab="del" data-id="'+f.id+'" title="Excluir">✕</button></div>'+
+      '<div class="fab-meta">'+esc(f.tipo||'')+(loc?(' · '+esc(loc)):'')+(f.cnpj?('<br>CNPJ '+esc(f.cnpj)):'')+(f.telefone?('<br>📞 '+esc(f.telefone)):'')+'</div>'+
+      '<div class="fab-prc">'+(np?('💲 '+np+' preço(s) cadastrado(s)'+(min&&min<1e9?(' · menor R$ '+fmtBR(min)):'')):'<span class="muted">sem preços ainda</span>')+'</div>'+
+      '<div class="fab-bts"><button type="button" class="btn" data-fab="editforn" data-id="'+f.id+'">✏️ Dados</button><button type="button" class="btn solid" data-fab="precos" data-id="'+f.id+'">💲 Tabela de preços</button></div></div>';
+  }
+  function render(){
+    var root=E('fabricas-root');if(!root)return;
+    if(!S.carregado&&S.carregando){root.innerHTML='<p class="muted" style="padding:16px">Carregando…</p>';return;}
+    var head='<div class="fnl-head"><h2>🏭 Fábricas & preços</h2><div class="fnl-actions"><button type="button" class="btn" data-fab="reload">↻ Atualizar</button><button type="button" class="btn solid" data-fab="nova">+ Nova fábrica</button></div></div>';
+    var err=S.erro?'<div class="fnl-err">'+esc(S.erro)+'</div>':'';
+    var lista=S.forn.length?'<div class="fab-grid">'+S.forn.map(fornCard).join('')+'</div>':'<p class="muted" style="padding:12px">Nenhuma fábrica ainda. Clique em "+ Nova fábrica" e digite o CNPJ — o resto preenche sozinho.</p>';
+    root.innerHTML=head+err+lista+'<div id="fab-toast" class="fnl-toastbox"></div>'+(S.ov?formHTML():'')+(S.precoFor?precosHTML():'');
+  }
+  function formHTML(){
+    var f=S.edit||{};
+    function inp(k,lab,ph){return '<label class="fnl-f"><span>'+lab+'</span><input data-fab-k="'+k+'" value="'+esc(f[k]==null?'':f[k])+'" placeholder="'+esc(ph||'')+'"></label>';}
+    return '<div class="fnl-ovbg" data-fab="fechar"></div><div class="fnl-ov"><div class="fnl-ovh"><b>'+(f.id?'Editar fábrica':'Nova fábrica')+'</b><button type="button" class="fnl-x" data-fab="fechar">✕</button></div><div class="fnl-ovbody">'+
+      '<label class="fnl-f"><span>CNPJ (digite e clique em Buscar — preenche sozinho)</span><div class="fab-cnpjrow"><input data-fab-k="cnpj" value="'+esc(f.cnpj||'')+'" placeholder="00.000.000/0000-00" inputmode="numeric"><button type="button" class="btn solid" data-fab="buscacnpj">'+(S.buscando?'Buscando…':'🔎 Buscar')+'</button></div></label>'+
+      inp('nome','Razão social','preenchido pelo CNPJ')+
+      inp('nome_fantasia','Nome fantasia','')+
+      '<label class="fnl-f"><span>Tipo</span><select data-fab-k="tipo">'+['Fábrica de ração','Distribuidor','Agropecuária','Outro'].map(function(o){return '<option'+((f.tipo||'Fábrica de ração')===o?' selected':'')+'>'+o+'</option>';}).join('')+'</select></label>'+
+      '<div class="fnl-row2">'+inp('municipio','Município','')+inp('uf','UF','')+'</div>'+
+      inp('telefone','Telefone/WhatsApp','')+
+      inp('email','E-mail','')+
+      '<div class="fnl-row2">'+inp('lat','Latitude','')+inp('lon','Longitude','')+'</div>'+
+      '<label class="fnl-f"><span>Observações</span><textarea data-fab-k="obs">'+esc(f.obs||'')+'</textarea></label>'+
+      '</div><div class="fnl-ovft">'+(f.id?'<button type="button" class="btn" data-fab="del" data-id="'+f.id+'">Excluir</button>':'<span></span>')+'<button type="button" class="btn solid" data-fab="salvarforn">Salvar</button></div></div>';
+  }
+  function precosHTML(){
+    var f=S.forn.filter(function(x){return x.id===S.precoFor;})[0];if(!f)return '';
+    var head='<thead><tr><th class="l">Produto</th>'+FAIXAS.map(function(fx){return '<th>'+esc(fx.lab)+'<small>R$/saco</small></th>';}).join('')+'</tr></thead>';
+    var body=PRODUTOS.map(function(prod){
+      return '<tr><td class="l">'+esc(prod.replace(' (saco 25kg)',''))+'</td>'+FAIXAS.map(function(fx){
+        var v=precoCel(f.id,prod,fx);
+        return '<td><input class="fab-pin" data-prod="'+esc(prod)+'" data-min="'+fx.min+'" data-max="'+(fx.max==null?'':fx.max)+'" inputmode="decimal" value="'+(v!=null?esc(fmtBR(v)):'')+'" placeholder="0,00"></td>';
+      }).join('')+'</tr>';
+    }).join('');
+    return '<div class="fnl-ovbg" data-fab="fecharprc"></div><div class="fnl-ov fab-ovwide"><div class="fnl-ovh"><b>💲 '+esc(f.nome_fantasia||f.nome)+' — tabela de preços</b><button type="button" class="fnl-x" data-fab="fecharprc">✕</button></div><div class="fnl-ovbody"><p class="muted" style="margin:0 0 4px;font-size:12px">Digite o preço do saco em cada faixa de volume. Deixe em branco o que não vende. Depois é só atualizar os números.</p><div class="scroll"><table class="fab-ptab">'+head+'<tbody>'+body+'</tbody></table></div></div><div class="fnl-ovft"><span></span><button type="button" class="btn solid" data-fab="salvarprecos" data-id="'+f.id+'">Salvar preços</button></div></div>';
+  }
+  function coletarForn(){
+    var o=S.edit&&S.edit.id?{id:S.edit.id}:{};
+    document.querySelectorAll('#fabricas-root [data-fab-k]').forEach(function(el){var k=el.dataset.fabK,v=el.value;
+      if(k==='lat'||k==='lon')o[k]=P(v);else o[k]=(v===''?null:v);});
+    return o;
+  }
+  function coletarPrecos(fid){
+    var rows=[];
+    document.querySelectorAll('#fabricas-root .fab-pin').forEach(function(el){
+      var preco=P(el.value);
+      rows.push({fornecedor_id:fid,produto:el.dataset.prod,unidade:'saco 25kg',faixa_min:+el.dataset.min||0,faixa_max:el.dataset.max===''?null:(+el.dataset.max),preco:preco,fonte:'tabela'});
+    });
+    return rows;
+  }
+  async function doBuscaCNPJ(){
+    var cel=document.querySelector('#fabricas-root [data-fab-k="cnpj"]');if(!cel)return;
+    S.buscando=true;render();
+    var res=await buscaCNPJ(cel.value);
+    if(res.err){S.buscando=false;render();toast(res.err);return;}
+    var d=res.data;var cur=coletarForn();
+    cur.cnpj=d.cnpj?String(d.cnpj).replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/,'$1.$2.$3/$4-$5'):cur.cnpj;
+    cur.nome=d.razao_social||cur.nome;cur.nome_fantasia=d.nome_fantasia||cur.nome_fantasia;
+    cur.municipio=d.municipio||cur.municipio;cur.uf=d.uf||cur.uf;
+    cur.logradouro=d.logradouro||'';cur.numero=d.numero||'';cur.bairro=d.bairro||'';cur.cep=d.cep||'';
+    cur.telefone=d.ddd_telefone_1||cur.telefone;cur.email=d.email||cur.email;
+    S.edit=cur;S.buscando=false;render();toast('✓ Dados do CNPJ preenchidos. Buscando localização…');
+    var q=[d.logradouro,d.numero,d.bairro,d.municipio,d.uf,'Brasil'].filter(Boolean).join(', ');
+    var g=await geocode(q)||await geocode([d.municipio,d.uf,'Brasil'].filter(Boolean).join(', '));
+    if(g){var c2=coletarForn();c2.lat=g.lat;c2.lon=g.lon;S.edit=c2;render();toast('✓ Localização marcada.');}
+  }
+  function abrirForn(f){S.edit=f?Object.assign({},f):{tipo:'Fábrica de ração'};S.ov=true;S.precoFor=null;render();}
+  function fecharForn(){S.ov=false;S.edit=null;render();}
+  document.addEventListener('click',function(e){
+    var t=e.target.closest&&e.target.closest('[data-fab]');if(!t)return;if(!E('fabricas-root'))return;
+    var vw=E('view-fabricas');if(!vw||vw.hidden)return;
+    var k=t.dataset.fab;
+    if(k==='reload')carregar(true);
+    else if(k==='nova')abrirForn(null);
+    else if(k==='editforn'){var f=S.forn.filter(function(x){return String(x.id)===t.dataset.id;})[0];if(f)abrirForn(f);}
+    else if(k==='fechar')fecharForn();
+    else if(k==='buscacnpj')doBuscaCNPJ();
+    else if(k==='salvarforn'){var o=coletarForn();if(!o.nome&&!o.nome_fantasia){toast('Digite o CNPJ e clique em Buscar, ou preencha o nome.');return;}salvarForn(o).then(function(ok){if(ok)fecharForn();});}
+    else if(k==='del'){var id=t.dataset.id;if(id&&confirm('Excluir esta fábrica e os preços dela?')){apagarForn(id);fecharForn();}}
+    else if(k==='precos'){S.precoFor=+t.dataset.id;S.ov=false;render();}
+    else if(k==='fecharprc'){S.precoFor=null;render();}
+    else if(k==='salvarprecos'){var fid=+t.dataset.id;var rows=coletarPrecos(fid);salvarPrecos(fid,rows).then(function(ok){if(ok){S.precoFor=null;render();}});}
+  });
+  window.drawFabricas=function(){if(!S.carregado&&!S.carregando)carregar();else render();};
+  // exposto pra o motor de feedback (fases seguintes)
+  window.gfPrecoProduto=function(produto,sacas){var out=[];S.forn.forEach(function(f){var pr=precosDe(f.id).filter(function(p){return p.produto===produto;});var best=null;pr.forEach(function(p){var mn=+p.faixa_min||0,mx=(p.faixa_max==null?Infinity:+p.faixa_max);if(sacas>=mn&&sacas<mx){if(best==null||(+p.preco)<best.preco)best={preco:+p.preco,faixa:[mn,p.faixa_max]};}});if(best)out.push({fornecedor:f.nome_fantasia||f.nome,preco:best.preco,faixa:best.faixa});});return out.sort(function(a,b){return a.preco-b.preco;});};
+  return {carregar:carregar};
 })();
 
 </script>
