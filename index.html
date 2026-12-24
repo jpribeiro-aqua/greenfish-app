@@ -27,7 +27,7 @@
 (()=>{const vistos=new Set();let box=null;function mostra(msg){msg=String(msg||"erro desconhecido").slice(0,600);if(vistos.has(msg)||vistos.size>8)return;vistos.add(msg);
   if(!box){box=document.createElement("div");box.id="gf-err";box.setAttribute("role","alert");document.body.appendChild(box)}
   const it=document.createElement("div");it.className="gf-err-it";it.innerHTML='<b>⚠️ Erro no app</b><code></code><span><button type="button" data-c>📋 Copiar</button><button type="button" data-x aria-label="Fechar">✕</button></span>';
-  it.querySelector("code").textContent=msg;const ver="ras-v464";
+  it.querySelector("code").textContent=msg;const ver="ras-v465";
   it.querySelector("[data-c]").onclick=e=>{const t="AuFish "+ver+" · aba "+(location.hash||"")+" · "+navigator.userAgent.slice(0,80)+"\n"+msg;const b=e.target,ok=()=>{b.textContent="✓ Copiado"},alt=()=>{try{const a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;left:-9999px";document.body.appendChild(a);a.select();const r=document.execCommand("copy");a.remove();if(r)ok();else b.textContent="Selecione e copie o texto"}catch(_){b.textContent="Selecione e copie o texto"}};
   try{const p=navigator.clipboard&&navigator.clipboard.writeText(t);if(p&&p.then)p.then(ok,alt);else alt()}catch(_){alt()}};
   it.querySelector("[data-x]").onclick=()=>it.remove();box.appendChild(it)}
@@ -4048,7 +4048,7 @@ function topoDashHTML(){
   const T=window.topoResumo&&topoResumo();if(!T)return "";
   const brl=v=>Number(v||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL",maximumFractionDigits:0});
   return `<section class="card wide">${fcHead("Levantamentos e projetos",esc(T.nome||"Projeto sem nome"),"topo","Abrir Levantamentos")}<div class="pj-body">
-    ${fcK([["Área levantada",isFinite(T.ha)?fmt(T.ha,2)+" ha":"—",""],["Viveiros projetados",f0(T.n||0),T.esp?fmt(T.esp/10000,2)+" ha de espelho d'água":""],["Água nos viveiros",f0(Math.round(T.agua||0))+" m³",""],
+    ${fcK([["Área levantada",isFinite(T.ha)?fmt(T.ha,2)+" ha":"—",""],["Viveiros projetados",f0(T.n||0),T.esp?fmt(T.esp/10000,2)+" ha de lâmina d'água":""],["Água nos viveiros",f0(Math.round(T.agua||0))+" m³",""],
       ["Corte",f0(Math.round(T.corte||0))+" m³",""],["Aterro",f0(Math.round(T.aterro||0))+" m³",""],["Terraplenagem",T.custo?brl(T.custo):"—",T.mov?f0(Math.round(T.mov))+" m³ movimentados":""]])}</div></section>`}
 
 /* barra "em evidência": no Painel escolhe a aba; nas outras abas põe a aba atual em evidência */
@@ -5453,7 +5453,7 @@ window.mercadoInsumos=function(){
       Object.keys(by).forEach(function(k){ var kg=by[k].fim||0; if(kg>0){ var tp=_faseTipo(+by[k].pb||0); itens[tp]=(itens[tp]||0)+kg; } });
       Object.keys(itens).forEach(function(t){ itens[t]=Math.ceil(itens[t]/25); teve=true; });
     }
-    // corretivos: calagem a partir da área (espelho) dos viveiros do projeto
+    // corretivos: calagem a partir da área (lâmina) dos viveiros do projeto
     var ha=0;
     try{
       var S=(window.gfTopoLS?window.gfTopoLS():null)||JSON.parse(localStorage.getItem("ras-multitanques-v1-topo")||"{}");
@@ -7446,9 +7446,9 @@ function build(){
   card(0,"Aptidão do local para a espécie","Onde a espécie pode ser cultivada com viabilidade, pelas faixas de temperatura e salinidade adequadas",
     `<div class="body lv-grid">${sel("preset","Município de implantação",{...Object.fromEntries(Object.entries(MUNIS).sort((a,b)=>a[1].n.localeCompare(b[1].n,"pt")).map(([k,v])=>[k,v.n])),outro:"Outro município: digite o nome e as coordenadas no item 1"})}${sel("est","Dados climáticos",{"":"Automático: estação mais próxima",...Object.fromEntries(Object.entries(PRESETS).map(([k,v])=>[k,`Estação de ${v.loc.replace(" – MA","")} · ${v.src.replace(/^[^,]*, /,"")}`])),manual:"Manual: valores digitados no item 3"})}${sel("origem","Origem da água",{"":"A mesma do AquaNictemeral (água do sistema)",...ORIG})}${fld("salAgua","Salinidade da água","‰","Em branco: medida no AquaNictemeral ou estimada pela origem",{ph:"auto"})}${sel("espApt","Espécie a avaliar",{"":"Espécie(s) dos lotes do projeto",todas:"Comparar todas as espécies",tilapia:"Tilápia-do-nilo",tambaqui:"Tambaqui",camarao:"Camarão L. vannamei",pirarucu:"Pirarucu",pangasius:"Pangasius",curimata:"Curimatã",lambari:"Lambari"})}${sel("estrApt","Estrutura de cultivo",{"":"Automática: RAS (sistema da Calculadora)",ras:"RAS em galpão coberto",ras_ab:"RAS com tanques abertos",bft:ESTR_L.bft.n,suspenso:ESTR_L.suspenso.n,tanque_rede:ESTR_L.tanque_rede.n,viveiro:ESTR_L.viveiro.n})}${sel("intApt","Intensidade do cultivo",{"":"Automática: a do AquaNictemeral",...INT_L})}</div>${out("lo-0")}`,true)+
   card(1,"Local","Geoprocessamento · coordenadas e fuso UTM",`<div class="body lv-grid">${fld("loc","Local do projeto","","",{text:true})}${fld("lat","Latitude","°","Graus decimais; sul é negativo")}${fld("lon","Longitude","°","Oeste é negativo")}</div>${(function(){var F=null,temF=false;try{F=window.gfOrdens&&gfOrdens.fab();temF=!!(window.gfOrdens&&gfOrdens.temFabPropria&&gfOrdens.temFabPropria())}catch(e){}var temP=String(LV.lat||"")!==""&&String(LV.lon||"")!==""&&isFinite(parse(LV.lat))&&isFinite(parse(LV.lon));return '<div class="lv-act"><button type="button" class="btn" id="lv-mapa">🗺 Marcar a propriedade no mapa</button>'+(temP?'<button type="button" class="btn warn" id="lv-limpa">🗑 Remover coordenadas da propriedade</button>':'')+'</div><div class="lv-act" style="margin-top:6px"><span class="hint">🏭 Fábrica (saída e chegada dos caminhões): '+((F&&isFinite(F.lat))?esc(F.nome||"marcada")+(F.fonte?' · '+esc(F.fonte):''):'não marcada')+'</span><button type="button" class="btn" id="lv-fabmapa">🗺 Marcar a fábrica no mapa</button>'+(temF?'<button type="button" class="btn warn" id="lv-fablimpa">🗑 Remover a fábrica</button>':'')+'</div>';})()}${out("lo-1")}`)+
-  card(2,"Terreno","Topografia · declividade, solo e área ocupada",`<div class="body lv-grid">${fld("zA","Cota do ponto mais alto","m")}${fld("zB","Cota do ponto mais baixo","m")}${fld("dist","Distância entre os pontos","m")}${fld("argila","Argila no solo","%","Teste do “S” ou laudo de solo")}${fld("prof","Profundidade útil dos tanques","m")}${fld("fArea","Área total ÷ área de lâmina","×","Corredores, filtros, casa de bombas")}<label class="opts lv-chk"><input type="checkbox" data-lv="coberto"${LV.coberto?" checked":""}> Tanques cobertos (galpão ou estufa): sem chuva e com pouca evaporação</label></div>${out("lo-2")}`)+
+  card(2,"Terreno","Topografia · declividade, solo e área ocupada",`<div class="body lv-grid">${fld("zA","Cota do ponto mais alto","m")}${fld("zB","Cota do ponto mais baixo","m")}${fld("dist","Distância entre os pontos","m")}${fld("argila","Argila no solo","%","Teste do “S” ou laudo de solo")}${fld("prof","Profundidade útil dos tanques","m")}${fld("fArea","Área total ÷ área de coluna","×","Corredores, filtros, casa de bombas")}<label class="opts lv-chk"><input type="checkbox" data-lv="coberto"${LV.coberto?" checked":""}> Tanques cobertos (galpão ou estufa): sem chuva e com pouca evaporação</label></div>${out("lo-2")}`)+
   card(3,"Clima","Meteorologia e climatologia · temperatura, chuva, evaporação e ritmo de crescimento",
-    `<div class="body"><p class="hint lv-p">${srcTxt()}, escolhido no item 0. Evaporação em branco é estimada por Hargreaves-Samani (FAO-56) com a latitude do item 1 × 1,05 (lâmina d'água livre); substitua pelos dados da ANA se tiver.</p></div>
+    `<div class="body"><p class="hint lv-p">${srcTxt()}, escolhido no item 0. Evaporação em branco é estimada por Hargreaves-Samani (FAO-56) com a latitude do item 1 × 1,05 (coluna d'água livre); substitua pelos dados da ANA se tiver.</p></div>
     <div class="scroll"><table class="lv-clima"><thead><tr><th>Mês</th><th>T máx<small>°C</small></th><th>T mín<small>°C</small></th><th>T média<small>°C</small></th><th>Chuva<small>mm</small></th><th>Evaporação<small>mm</small></th><th>Ritmo<small>%</small></th></tr></thead><tbody>${MES.map((m,i)=>`<tr><td class="g"><b>${m}</b></td>${["tx","tn","tm","pr","ev"].map(c=>`<td><input data-lc="${c}-${i}" inputmode="decimal" value="${esc(C[c][i])}" aria-label="${c} ${m}"></td>`).join("")}<td data-rit="${i}">–</td></tr>`).join("")}</tbody><tfoot><tr><td><b>Ano</b></td><td colspan="2"></td><td id="lo-tm">–</td><td id="lo-pr">–</td><td id="lo-ev">–</td><td id="lo-rit">–</td></tr></tfoot></table></div>${out("lo-3")}`,true)+
   card(4,"Água","Balanço hídrico · reposição, captação, reservatório e outorga",`<div class="body lv-grid">${fld("ren","Renovação diária","% do volume","RAS: 5 a 10 % ao dia")}${fld("encDias","Enchimento inicial em","dias")}${fld("autonomia","Autonomia do reservatório","dias")}</div>${out("lo-4")}`)+
   card(6,"Tratamento do efluente","Botânica aquática · wetland de macrófitas",`<div class="body lv-grid">${sel("mac","Espécie",Object.fromEntries(Object.entries(MAC).map(([k,v])=>[k,v.n])))}${fld("tdh","Tempo de detenção","dias")}${fld("profW","Profundidade da wetland","m")}</div>${out("lo-6")}`)+
@@ -7510,7 +7510,7 @@ function drawLocal(){
   // 1
   set("lo-1",o.utm?rows([["Fuso e zona",`${o.utm.zone} ${o.utm.band} · meridiano central ${o.utm.mc}°`,1],["Coordenada E (leste)",`${fmt(o.utm.E,0)} m`],["Coordenada N (norte)",`${fmt(o.utm.N,0)} m`],["Hemisfério",o.lat<0?"Sul (N com falso norte de 10.000 km)":"Norte"],["Ver no mapa",`<a class="linkbtn" target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat=${o.lat}&mlon=${o.lon}#map=15/${o.lat}/${o.lon}">OpenStreetMap</a> · <a class="linkbtn" target="_blank" rel="noopener" href="https://www.google.com/maps?q=${o.lat},${o.lon}">Google Maps</a>`]])+`<p class="lv-foot">Para a carta do projeto, use QGIS ou Google Earth Pro com coordenadas, escala, norte e legenda, como na avaliação de Cartografia e Geoprocessamento.</p>`:`<p class="note">Informe latitude e longitude válidas.</p>`);
   // 2
-  set("lo-2",rows([["Declividade",`${fmt(o.decl,2)} % · ${o.declC}`,1],["Solo",isFinite(o.arg)?`${n(o.arg,0)} % de argila · ${o.argC}`:"—"],["Área de lâmina d'água",noCalc?"—":`${fmt(o.Alam,0)} m² (${n(o.V,0)} m³ ÷ ${n(o.prof)} m)`],["Área total estimada",noCalc?"—":`${fmt(o.Atot,0)} m² · ${fmt(o.ha,2)} ha`,1]])+`<p class="lv-foot">Ideal: declividade até 2 % e solo com 30 a 40 % de argila, com sondagens até 60 cm abaixo do fundo. O fundo dos tanques escavados deve ter 0,5 a 3 % de caimento para esvaziar por gravidade (Embrapa).</p>`);
+  set("lo-2",rows([["Declividade",`${fmt(o.decl,2)} % · ${o.declC}`,1],["Solo",isFinite(o.arg)?`${n(o.arg,0)} % de argila · ${o.argC}`:"—"],["Área de coluna d'água",noCalc?"—":`${fmt(o.Alam,0)} m² (${n(o.V,0)} m³ ÷ ${n(o.prof)} m)`],["Área total estimada",noCalc?"—":`${fmt(o.Atot,0)} m² · ${fmt(o.ha,2)} ha`,1]])+`<p class="lv-foot">Ideal: declividade até 2 % e solo com 30 a 40 % de argila, com sondagens até 60 cm abaixo do fundo. O fundo dos tanques escavados deve ter 0,5 a 3 % de caimento para esvaziar por gravidade (Embrapa).</p>`);
   // 3
   o.cl.forEach((c,i)=>{const td=el.querySelector(`[data-rit="${i}"]`);if(td)td.textContent=isFinite(c.rit)?f0(c.rit):"–";const ev=el.querySelector(`[data-lc="ev-${i}"]`);if(ev)ev.placeholder=isFinite(c.evAuto)?f0(c.evAuto):"";});
   set("lo-tm",`<b>${fmt(o.tMed,1)}</b>`);set("lo-pr",`<b>${f0(o.prAno)}</b>`);set("lo-ev",`<b>${f0(o.evAno)}</b>`);set("lo-rit",`<b>${f0(o.ritMed)}</b>`);
@@ -7520,12 +7520,12 @@ function drawLocal(){
   set("lo-4",noCalc?`<p class="note">Sem volume de tanques na Calculadora.</p>`:rows([
     ["Volume do sistema",`${n(o.V,0)} m³`],
     ["Reposição média",`${fmt(o.repAno/365,1)} m³/d · ${f0(o.repAno)} m³/ano`],
-    ["Reposição no mês de pico",`${fmt(o.repPico,1)} m³/d (${o.repPicoM})${LV.coberto?"":" · inclui evaporação − chuva da lâmina"}`,1],
+    ["Reposição no mês de pico",`${fmt(o.repPico,1)} m³/d (${o.repPicoM})${LV.coberto?"":" · inclui evaporação − chuva da coluna"}`,1],
     ["Enchimento inicial",`${fmt(o.encQ,0)} m³/d em ${n(o.encDias,0)} dias`],
     ["Vazão de captação de projeto",`${fmt(o.Qcap*1000,2)} L/s · ${fmt(o.Qcap*3600,1)} m³/h`,1],
     ["Outorga",o.Qcap*1000>1?`<span class="pill late">Provável</span> acima de 1 L/s: consulte a SEMA-MA`:`<span class="pill">Uso insignificante</span> até 1 L/s, com cadastro`],
     ["Reservatório",`${fmt(o.res,0)} m³ para ${n(o.aut,0)} dias de pico`]
-  ])+`<p class="lv-foot">Demanda = volume dos tanques + renovação + (evaporação − chuva) × área de lâmina${LV.coberto?" (tanques cobertos: só renovação)":""}. Método do balanço hídrico da Embrapa (Ituassú, 2018).</p>`);
+  ])+`<p class="lv-foot">Demanda = volume dos tanques + renovação + (evaporação − chuva) × área de coluna${LV.coberto?" (tanques cobertos: só renovação)":""}. Método do balanço hídrico da Embrapa (Ituassú, 2018).</p>`);
   // 5
   const pr=(t,h,Q,extra)=>`<div class="lv-hcol"><h3>${t}</h3>${rows([
     ["Vazão",`${fmt(Q*3600,1)} m³/h · ${fmt(Q*1000,1)} L/s`],...(extra||[]),
@@ -8980,7 +8980,7 @@ function vivHTML(p,a){
   if(resMudou){clearTimeout(window.__tpResT);window.__tpResT=setTimeout(()=>{try{salvar()}catch(e){}},30)}
   const linha=(v,i)=>{const r=rs[i];if(!r)return `<tr><td><b>${E(v.nome||"Viveiro "+(i+1))}</b></td><td colspan="7" class="muted">Defina a cota do fundo</td><td><button type="button" class="btn" data-a="viv-sel" data-id="${v.id}">Editar</button></td></tr>`;
     const dr=r.g.zF&&isFinite(r.jus)?(r.jus<r.zDreno-0.3?`<span class="pj-tag pj-ok tp-nw">por gravidade (${N(r.zDreno-r.jus,2)} m)</span>`:`<span class="pj-tag pj-wait tp-nw">precisa de bomba</span>`):"—";
-    return `<tr${v.id===S.viv?' class="on"':""}><td><b>${E(v.nome||"Viveiro "+(i+1))}</b><small>${r.g.circ?"Ø "+N(r.g.D,1)+" m":N(r.g.L,0)+" × "+N(r.g.W,0)+" m"} · lâmina ${N(r.g.h,2)} m · ${TIPV[r.g.tipo]||TIPV.esc}${r.g.cob?" coberto":""}</small></td><td class="num">${N(r.esp/10000,3)} ha</td><td class="num">${I(r.agua)} m³</td><td class="num">${N(r.g.zF,2)} / ${N(r.g.zA,2)} / ${N(r.g.zC,2)}</td><td class="num">${I(r.corte)} m³</td><td class="num">${I(r.aterro)} m³</td><td class="num">${I(r.corte-r.aterro*fat)} m³</td><td>${dr}${r.fora>r.dentro*0.05?`<small>${N(r.fora/(r.fora+r.dentro)*100,0)}% fora do levantamento</small>`:""}</td><td><div class="pj-btns"><button type="button" class="btn${v.id===S.viv?" solid":""}" data-a="viv-sel" data-id="${v.id}">Editar</button><button type="button" class="btn" data-a="viv-dup" data-id="${v.id}">Duplicar ao lado</button><button type="button" class="btn" data-a="viv-del" data-id="${v.id}">Excluir</button></div></td></tr>`};
+    return `<tr${v.id===S.viv?' class="on"':""}><td><b>${E(v.nome||"Viveiro "+(i+1))}</b><small>${r.g.circ?"Ø "+N(r.g.D,1)+" m":N(r.g.L,0)+" × "+N(r.g.W,0)+" m"} · coluna ${N(r.g.h,2)} m · ${TIPV[r.g.tipo]||TIPV.esc}${r.g.cob?" coberto":""}</small></td><td class="num">${N(r.esp/10000,3)} ha</td><td class="num">${I(r.agua)} m³</td><td class="num">${N(r.g.zF,2)} / ${N(r.g.zA,2)} / ${N(r.g.zC,2)}</td><td class="num">${I(r.corte)} m³</td><td class="num">${I(r.aterro)} m³</td><td class="num">${I(r.corte-r.aterro*fat)} m³</td><td>${dr}${r.fora>r.dentro*0.05?`<small>${N(r.fora/(r.fora+r.dentro)*100,0)}% fora do levantamento</small>`:""}</td><td><div class="pj-btns"><button type="button" class="btn${v.id===S.viv?" solid":""}" data-a="viv-sel" data-id="${v.id}">Editar</button><button type="button" class="btn" data-a="viv-dup" data-id="${v.id}">Duplicar ao lado</button><button type="button" class="btn" data-a="viv-del" data-id="${v.id}">Excluir</button></div></td></tr>`};
   const f=(k,t,u,ph)=>`<label>${t}${u?` (${u})`:""}<input inputmode="decimal" data-vf="${k}" value="${E(sel[k]??"")}" placeholder="${E(ph??VIV0[k]??"")}"></label>`;
   return `<section class="card wide"><div class="card-head"><h2>Projeto dos viveiros<span>Viveiros escavados desenhados sobre o terreno · corte, aterro, volume de água e custo da terraplenagem</span></h2></div><div class="pj-body">
    <div class="us-abas-box"><b>📐 Inserir modelo de viveiro/tanque sobre o terreno levantado</b>
@@ -8991,19 +8991,19 @@ function vivHTML(p,a){
     <div class="pj-btns"><button type="button" class="btn solid" data-a="viv-mod">⚙️ Inserir e calcular o projeto</button>${sel?`<button type="button" class="btn" data-a="viv-modsalvar">⭐ Salvar o viveiro selecionado como modelo</button>`:""}${modsUser().length?`<button type="button" class="btn" data-a="viv-moddel">Apagar meus modelos</button>`:""}${vs.length?`<button type="button" class="btn" data-a="viv-rel">📄 Relatório final do projeto</button><button type="button" class="btn" onclick="window.gfResultado&&gfResultado()">📋 Resultado do projeto</button><button type="button" class="btn" onclick="window.gfMapa&&gfMapa()">🗺 Mapa ao vivo</button><button type="button" class="btn solid" onclick="window.vvUsarLevantamento&&vvUsarLevantamento()">🧮 Levar para a Calculadora</button>`:""}</div>
     <p class="muted">O app distribui as unidades no centro do levantamento, alinhadas às curvas de nível e dividindo os diques, acha a cota do fundo (ou da plataforma) que equilibra corte e aterro em cada uma e leva o projeto para a Calculadora (Viveiros escavados): limnologia, clima, hidráulica, produção, orçamento e viabilidade. O relatório final junta tudo, da terraplenagem à viabilidade.</p></div>
    <div class="pj-btns"><button type="button" class="btn solid" data-a="viv-novo">+ Novo viveiro</button>${S.place?`<span class="pj-tag pj-wait">Clique na planta para posicionar o viveiro</span><button type="button" class="btn" data-a="viv-place-off">Cancelar</button>`:""}</div>
-   ${vs.length?`<div class="scroll"><table class="pj-tab"><thead><tr><th>Viveiro</th><th class="num">Espelho</th><th class="num">Água</th><th class="num">Fundo / água / crista (m)</th><th class="num">Corte</th><th class="num">Aterro</th><th class="num">Saldo de terra</th><th>Drenagem</th><th></th></tr></thead><tbody>${vs.map(linha).join("")}</tbody></table></div>`:`<p class="muted">Clique em <b>Novo viveiro</b>: ele aparece no centro da planta e você pode arrastar o centro clicando no mapa, girar e mudar as medidas. A cota do fundo começa no valor que equilibra corte e aterro.</p>`}
+   ${vs.length?`<div class="scroll"><table class="pj-tab"><thead><tr><th>Viveiro</th><th class="num">Lâmina</th><th class="num">Água</th><th class="num">Fundo / água / crista (m)</th><th class="num">Corte</th><th class="num">Aterro</th><th class="num">Saldo de terra</th><th>Drenagem</th><th></th></tr></thead><tbody>${vs.map(linha).join("")}</tbody></table></div>`:`<p class="muted">Clique em <b>Novo viveiro</b>: ele aparece no centro da planta e você pode arrastar o centro clicando no mapa, girar e mudar as medidas. A cota do fundo começa no valor que equilibra corte e aterro.</p>`}
    ${sel?`<div class="us-abas-box"><b>${E(sel.nome||"Viveiro")} · medidas e cotas</b><div class="rp-grid">
      <label>Nome<input data-vf="nome" value="${E(sel.nome||"")}" maxlength="30"></label>
      <label>Tipo<select data-vf="tipo">${Object.entries(TIPV).map(([k,t])=>`<option value="${k}"${(sel.tipo||"esc")===k?" selected":""}>${t}</option>`).join("")}</select></label>
      ${sel.tipo==="elev"?`${f("D","Diâmetro do tanque","m")}${f("h","Altura da água","m")}${f("bl","Borda livre","m")}${f("zF","Cota da plataforma","m","")}${f("folga","Margem da plataforma em volta","m")}${f("ze","Talude do aterro da plataforma (H:1V)","")}<label>Cobertura<select data-vf="cob"><option value="0"${String(sel.cob)!=="1"?" selected":""}>Aberto</option><option value="1"${String(sel.cob)==="1"?" selected":""}>Coberto (estufa)</option></select></label>`
-     :`${f("L","Comprimento do espelho d'água","m")}${f("W","Largura do espelho d'água","m")}${f("h","Profundidade da água (lâmina)","m")}${f("bl","Borda livre","m")}
+     :`${f("L","Comprimento do lâmina d'água","m")}${f("W","Largura do lâmina d'água","m")}${f("h","Profundidade da água (coluna)","m")}${f("bl","Borda livre","m")}
      ${f("zF","Cota do fundo no centro","m","")}${f("dec","Declividade do fundo até o dreno","%")}${sel.tipo==="alv"?"":f("zi","Talude interno (H:1V)","")}${f("ze","Talude externo (H:1V)","")}${f("c",sel.tipo==="alv"?"Calçada em volta":"Largura da crista do dique","m")}`}
      ${f("rot","Rotação (graus a partir do Leste)","°")}${f("E","Centro · Este","m","")}${f("N","Centro · Norte","m","")}
     </div><div id="tp-cad" style="margin-top:10px"></div><div class="pj-btns"><button type="button" class="btn" data-a="viv-place">Posicionar clicando na planta</button><button type="button" class="btn" data-a="viv-eq">Equilibrar corte e aterro (achar a cota do fundo)</button><button type="button" class="btn" data-a="viv-fechar">Fechar edição</button></div>
-    <p class="muted">Referências para viveiros escavados: lâmina de 1,0–1,5 m, borda livre de 0,3–0,5 m, taludes de 1,5:1 a 3:1 (solo argiloso aceita mais inclinado; arenoso pede mais suave), crista de 3–4 m se passar veículo e fundo com 0,2–1% de queda até o dreno. O dreno fica no lado "final" do comprimento (girando o viveiro, ele muda de lado).</p></div>`:""}
+    <p class="muted">Referências para viveiros escavados: coluna de 1,0–1,5 m, borda livre de 0,3–0,5 m, taludes de 1,5:1 a 3:1 (solo argiloso aceita mais inclinado; arenoso pede mais suave), crista de 3–4 m se passar veículo e fundo com 0,2–1% de queda até o dreno. O dreno fica no lado "final" do comprimento (girando o viveiro, ele muda de lado).</p></div>`:""}
    ${vs.length?`<div class="subhead">Total dos viveiros e custo da terraplenagem</div>
    <div class="rp-grid"><label>Preço do corte (R$/m³)<input inputmode="decimal" data-cu="corte" value="${E(cu.corte)}"></label><label>Preço do aterro compactado (R$/m³)<input inputmode="decimal" data-cu="aterro" value="${E(cu.aterro)}"></label><label>Fator de compactação (m³ de corte por m³ de aterro)<input inputmode="decimal" data-cu="fat" value="${E(cu.fat)}"></label></div>
-   <div class="us-kpis rp-k"><div><b>${N(T.esp/10000,2)} ha</b>de espelho d'água (${vs.length} viveiro${vs.length===1?"":"s"})</div><div><b>${I(T.agua)} m³</b>de água</div><div><b>${I(T.corte)} m³</b>de corte</div><div><b>${I(T.aterro)} m³</b>de aterro</div><div><b>${I(Math.abs(T.corte-T.aterro*fat))} m³</b>${T.corte-T.aterro*fat>=0?"de terra sobrando (bota-fora)":"de terra faltando (empréstimo)"}</div><div><b>${custo.toLocaleString("pt-BR",{style:"currency",currency:"BRL",maximumFractionDigits:0})}</b>de terraplenagem</div></div>
+   <div class="us-kpis rp-k"><div><b>${N(T.esp/10000,2)} ha</b>de lâmina d'água (${vs.length} viveiro${vs.length===1?"":"s"})</div><div><b>${I(T.agua)} m³</b>de água</div><div><b>${I(T.corte)} m³</b>de corte</div><div><b>${I(T.aterro)} m³</b>de aterro</div><div><b>${I(Math.abs(T.corte-T.aterro*fat))} m³</b>${T.corte-T.aterro*fat>=0?"de terra sobrando (bota-fora)":"de terra faltando (empréstimo)"}</div><div><b>${custo.toLocaleString("pt-BR",{style:"currency",currency:"BRL",maximumFractionDigits:0})}</b>de terraplenagem</div></div>
    <div class="pj-btns"><button type="button" class="btn solid" data-a="planilhas">📊 Planilhas de corte e aterro (Excel)</button><button type="button" class="btn" data-a="dxf-proj">📐 Projeto em DXF (CAD)</button><button type="button" class="btn" data-a="viv-rel">📄 Relatório final do projeto</button><button type="button" class="btn" onclick="window.gfResultado&&gfResultado()">📋 Resultado do projeto</button><button type="button" class="btn" onclick="window.gfMapa&&gfMapa()">🗺 Mapa ao vivo</button><button type="button" class="btn solid" onclick="window.vvUsarLevantamento&&vvUsarLevantamento()">🧮 Levar para a Calculadora</button><span class="muted">Planilha com resumo, cada viveiro, seções transversais (estacas) e pontos do terreno; DXF com curvas, viveiros, eixos e estacas para AutoCAD, QGIS ou outro CAD.</span></div>
    <div class="pj-btns"><button type="button" class="btn solid" data-a="viv-calc">Enviar volumes para a Calculadora</button><span class="muted">Cria um grupo de tanques por viveiro (nome “… (lev.)”) com o volume de água; a Biomassa, o Arraçoamento e o Painel passam a usar esses volumes. O custo da terraplenagem e a área levantada entram na aba Local e viabilidade.</span></div>`:""}
   </div></section>`}
@@ -9118,11 +9118,11 @@ const r2=(x,d=2)=>isFinite(x)?Math.round(x*10**d)/10**d:"";
 function folhas(D){const {a,p,fat,pc,pa,vs}=D,nome=x=>x.v.nome||"Viveiro "+(x.i+1);
   const T=vs.reduce((s,x)=>{const r=x.s.r;s.esp+=r.esp;s.agua+=r.agua;s.c+=r.corte;s.a+=r.aterro;s.sc+=x.s.Vc;s.sa+=x.s.Va;return s},{esp:0,agua:0,c:0,a:0,sc:0,sa:0});
   const resumo=[["Item","Valor","Unidade"],["Projeto",p.nome||"",""],["Cliente / local",p.local||"",""],["Data do campo",p.data||"",""],["Pontos usados no terreno",a.vis.length,"pontos"],["Área coberta pelo levantamento",r2(a.area/1e4,3),"ha"],
-    ["Cota mínima / máxima do terreno",`${N(a.zmin,2)} / ${N(a.zmax,2)}`,"m"],["Unidades projetadas",vs.length,"un."],["Espelho d'água total",r2(T.esp,0),"m²"],["Volume de água",r2(T.agua,0),"m³"],
+    ["Cota mínima / máxima do terreno",`${N(a.zmin,2)} / ${N(a.zmax,2)}`,"m"],["Unidades projetadas",vs.length,"un."],["Lâmina d'água total",r2(T.esp,0),"m²"],["Volume de água",r2(T.agua,0),"m³"],
     ["Corte (malha sobre o MDT)",r2(T.c,0),"m³"],["Aterro compactado (malha sobre o MDT)",r2(T.a,0),"m³"],["Fator de compactação",fat,"m³ de corte / m³ de aterro"],["Saldo de terra (corte − aterro × fator)",r2(T.c-T.a*fat,0),"m³"],
     ["Corte (seções transversais)",r2(T.sc,0),"m³"],["Aterro (seções transversais)",r2(T.sa,0),"m³"],["Preço do corte",pc,"R$/m³"],["Preço do aterro compactado",pa,"R$/m³"],["Custo da terraplenagem",r2(T.c*pc+T.a*pa,2),"R$"],
     ["Método","Corte e aterro pela diferença entre o terreno (triângulos do levantamento/MDT) e o projeto de cada viveiro (fundo com declividade, taludes, crista e diques), em malha; conferência pelas seções transversais (média das áreas extremas).",""]];
-  const viv=[["Viveiro","Tipo","Comprimento (m)","Largura (m)","Diâmetro (m)","Lâmina (m)","Borda livre (m)","Talude interno (H:1V)","Talude externo (H:1V)","Crista (m)","Declividade do fundo (%)","Cota do fundo (m)","Cota da água (m)","Cota da crista (m)","Centro E (m)","Centro N (m)","Rotação (°)","Espelho (m²)","Água (m³)","Corte (m³)","Aterro (m³)","Saldo (m³)","Corte nas seções (m³)","Aterro nas seções (m³)","Drenagem","Fora do levantamento (%)","Custo (R$)"]];
+  const viv=[["Viveiro","Tipo","Comprimento (m)","Largura (m)","Diâmetro (m)","Coluna (m)","Borda livre (m)","Talude interno (H:1V)","Talude externo (H:1V)","Crista (m)","Declividade do fundo (%)","Cota do fundo (m)","Cota da água (m)","Cota da crista (m)","Centro E (m)","Centro N (m)","Rotação (°)","Lâmina (m²)","Água (m³)","Corte (m³)","Aterro (m³)","Saldo (m³)","Corte nas seções (m³)","Aterro nas seções (m³)","Drenagem","Fora do levantamento (%)","Custo (R$)"]];
   for(const x of vs){const r=x.s.r,g=r.g;viv.push([nome(x),TIPV[g.tipo]||TIPV.esc,g.circ?"":r2(g.L),g.circ?"":r2(g.W),g.circ?r2(g.D):"",r2(g.h),r2(g.bl),r2(g.zi),r2(g.ze),r2(g.c),r2(g.dec),r2(g.zF),r2(g.zA),r2(g.zC),r2(+x.v.E),r2(+x.v.N),r2(+x.v.rot||0,1),r2(r.esp,0),r2(r.agua,0),r2(r.corte,1),r2(r.aterro,1),r2(r.corte-r.aterro*fat,1),r2(x.s.Vc,1),r2(x.s.Va,1),
     isFinite(r.jus)?(r.jus<r.zDreno-0.3?"gravidade":"bomba"):"",r2(r.fora/Math.max(1,r.fora+r.dentro)*100,1),r2(r.corte*pc+r.aterro*pa,2)])}
   const sec=[["Viveiro","Estaca","Distância (m)","Cota do terreno no eixo (m)","Cota do projeto no eixo (m)","Corte (+) / aterro (−) no eixo (m)","Área de corte (m²)","Área de aterro (m²)","Volume de corte (m³)","Volume de aterro (m³)","Corte acumulado (m³)","Aterro acumulado (m³)"]];
@@ -11763,7 +11763,7 @@ if(hospedado){
       if(document.querySelector("input:focus,textarea:focus,select:focus"))avisoVersao(null);else location.reload()});
     window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{
       const up=()=>r.update().catch(()=>{});setInterval(up,15*60000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){up();confereVersao()}})}).catch(()=>{}));}
-  const APP_VERSAO="ras-v464";
+  const APP_VERSAO="ras-v465";
   function avisoVersao(nova){let b=document.getElementById("ver-aviso");if(!b){b=document.createElement("div");b.id="ver-aviso";b.className="ver-aviso";document.body.appendChild(b)}
     b.innerHTML=`<span>Há uma versão nova do app${nova?" ("+nova+")":""}.</span><button type="button" class="btn solid" id="ver-ok">Atualizar agora</button>`;
     b.querySelector("#ver-ok").addEventListener("click",()=>{b.querySelector("#ver-ok").textContent="Atualizando…";forcaAtualizar()})}
@@ -12331,9 +12331,9 @@ function pgLocal(){const o=D.local();if(!o)return vazio("local","Complete a Calc
     ${box("📉 Custos do ano",donut(o.ops.filter(x=>isFinite(x[2])&&x[2]>0).map(x=>({n:x[0],v:x[2]})),v=>brl(v),[kfmt(o.COE),"R$ por ano"]),"Custo operacional previsto, por item.")}
     ${box("💰 Fluxo de caixa acumulado (anos)",line("lc-fc",[{n:"Saldo acumulado",pts:o.fc.map(x=>[x.y,x.acc]),area:true}],{fx:v=>"ano "+nf(v,0),fy:kfmt,fty:v=>brl(v),zero:true}),"Onde a linha cruza o zero é o ano em que o investimento se paga.")}</div>`}
 function pgTopo(){const t=D.topo();if(!t)return vazio("topo","Faça um levantamento e projete os viveiros na aba Levantamentos e projetos.");
-  return `<div class="ag-kpis">${kp("Projeto",E(t.nome||"—"),"")}${kp("Área levantada",isFinite(t.ha)?nf(t.ha,2)+" ha":"—","")}${kp("Viveiros projetados",nf(t.n||0,0),t.esp?nf(t.esp/1e4,2)+" ha de espelho d'água":"")}${kp("Água nos viveiros",nf(t.agua||0,0)+" m³","")}${kp("Terraplenagem",brl(t.custo),`${nf(t.mov,0)} m³ movimentados`)}</div>
+  return `<div class="ag-kpis">${kp("Projeto",E(t.nome||"—"),"")}${kp("Área levantada",isFinite(t.ha)?nf(t.ha,2)+" ha":"—","")}${kp("Viveiros projetados",nf(t.n||0,0),t.esp?nf(t.esp/1e4,2)+" ha de lâmina d'água":"")}${kp("Água nos viveiros",nf(t.agua||0,0)+" m³","")}${kp("Terraplenagem",brl(t.custo),`${nf(t.mov,0)} m³ movimentados`)}</div>
    <div class="ag-grid">${box("⛏ Corte × aterro (m³)",bars([{n:"Corte",v:t.corte||0,c:"#c0563b"},{n:"Aterro",v:t.aterro||0,c:"#4a7fb5"}],v=>nf(v,0)+" m³"),"Quanto mais equilibrados, menos terra precisa vir de fora ou ser descartada.")}
-    ${box("💧 Uso da área",donut([{n:"Espelho d'água",v:t.esp||0,c:"#4a7fb5"},{n:"Diques e áreas livres",v:Math.max(0,(t.ha||0)*1e4-(t.esp||0)),c:"#c0a43a"}],v=>nf(v/1e4,2)+" ha",[isFinite(t.ha)?nf(t.ha,2):"—","ha"]),"")}</div>`}
+    ${box("💧 Uso da área",donut([{n:"Lâmina d'água",v:t.esp||0,c:"#4a7fb5"},{n:"Diques e áreas livres",v:Math.max(0,(t.ha||0)*1e4-(t.esp||0)),c:"#c0a43a"}],v=>nf(v/1e4,2)+" ha",[isFinite(t.ha)?nf(t.ha,2):"—","ha"]),"")}</div>`}
 function pgRepro(){const r=D.repro();if(!r)return vazio("repro","Escolha uma espécie e registre os lotes na aba Reprodução.");const P=r.porEsp||[];
   return `<div class="ag-kpis">${kp("Espécies",String(r.esp),E((r.nomes||[]).join(", ")))}${kp("Lotes",nf(r.lotes,0),"")}${kp("Formas jovens obtidas",nf(r.obtidos,0),"")}${kp("Reprodutores",nf(r.plantel,0),"no plantel")}</div>
    <div class="ag-grid">${box("🥚 Fertilização e eclosão por espécie (%)",P.length?line("rp-fe",[{n:"Fertilização",pts:P.map((x,i)=>[i,x.fert])},{n:"Eclosão",pts:P.map((x,i)=>[i,x.ecl])}],{fx:v=>(P[Math.round(v)]||{}).n||"",fy:v=>nf(v,0),u:"%"}):`<p class="muted">Sem lotes com taxas.</p>`,"")}
@@ -12513,7 +12513,7 @@ const bx=(t,b,h)=>`<div class="ag-box"><h3>${t}</h3>${b}${h?`<p class="ag-h">${h
 const tipoIco=t=>t==="viveiro"?"🟫":"🟦";
 function telaMapa(U){const Is=Object.fromEntries(U.map(u=>[u.id,info(u)])),F=U.filter(u=>(!P.ftipo||u.tipo===P.ftipo)&&(!P.fst||Is[u.id].st===P.fst)),r=resumo();
   const sel=U.find(u=>u.id===P.sel);
-  return `<div class="ag-kpis">${kp("Viveiros e tanques",String(U.length),`${U.filter(u=>u.tipo==="viveiro").length} viveiro(s) · ${U.filter(u=>u.tipo!=="viveiro").length} tanque/grupo(s)`)}${kp("Espelho d'água",r.area?nf(r.area/1e4,2)+" ha":"—","")}${kp("Volume",r.vol?nf(r.vol,0)+" m³":"—","")}${kp("Povoados",String((r.c.povoado||0)+(r.c.despesca||0)),"em engorda","ok")}${kp("Vazios/preparo",String((r.c.vazio||0)+(r.c.preparo||0)),"")}${kp("Manutenção/inativos",String((r.c.manut||0)+(r.c.inativo||0)),"",(r.c.inativo?"crit":""))}</div>
+  return `<div class="ag-kpis">${kp("Viveiros e tanques",String(U.length),`${U.filter(u=>u.tipo==="viveiro").length} viveiro(s) · ${U.filter(u=>u.tipo!=="viveiro").length} tanque/grupo(s)`)}${kp("Lâmina d'água",r.area?nf(r.area/1e4,2)+" ha":"—","")}${kp("Volume",r.vol?nf(r.vol,0)+" m³":"—","")}${kp("Povoados",String((r.c.povoado||0)+(r.c.despesca||0)),"em engorda","ok")}${kp("Vazios/preparo",String((r.c.vazio||0)+(r.c.preparo||0)),"")}${kp("Manutenção/inativos",String((r.c.manut||0)+(r.c.inativo||0)),"",(r.c.inativo?"crit":""))}</div>
    <div class="pr-chk"><b style="font-size:12px">Viveiros/tanques vindos de:</b>${[["calc","Calculadora"],["topo","Levantamentos"],["aqua","AquaNictemeral"],["man","Cadastro manual"]].map(([k,t])=>`<label><input type="checkbox" data-pf="${k}"${P.fontes[k]?" checked":""}> ${t}</label>`).join("")}</div>
    <div class="pr-chk"><select class="ag-sel" data-pp="ftipo"><option value="">Todos os tipos</option><option value="viveiro"${P.ftipo==="viveiro"?" selected":""}>🟫 Viveiros</option><option value="tanque"${P.ftipo==="tanque"?" selected":""}>🟦 Tanques</option></select><select class="ag-sel" data-pp="fst"><option value="">Todas as situações</option>${Object.entries(ST).map(([k,v])=>`<option value="${k}"${P.fst===k?" selected":""}>${v[0]}</option>`).join("")}</select>
      <span class="pr-leg">${Object.values(ST).map(v=>`<span><i style="background:${v[1]}"></i>${v[0]}</span>`).join("")}</span></div>
@@ -12927,7 +12927,7 @@ function calc(){
   else{const Ld=o.areaDisp*1e4*o.aprov/100;n=Math.max(1,Math.floor(Ld/aViv+1e-9));if(Ld<aViv){aViv=Ld}Alam=n*aViv}
   o.n=n;o.aViv=aViv;o.Alam=Alam;o.ha=Alam/1e4;
   if(aViv>10000&&!cam)o.warn.push(["al","Viveiros de peixe acima de 1 ha dificultam a despesca e aumentam a mão de obra (Embrapa)."]);
-  // geometria do viveiro (lâmina d'água no nível de projeto)
+  // geometria do viveiro (coluna d'água no nível de projeto)
   o.Ww=Math.sqrt(aViv/o.rel);o.Lw=o.Ww*o.rel;o.funda=o.rasa+o.Lw*o.decl/100;o.hm=(o.rasa+o.funda)/2;
   if(o.decl<0.1&&!TQ)o.warn.push(["al","Declividade do fundo abaixo de 0,1 % deixa poças e impede a drenagem total (SENAR)."]);
   if(o.funda>2.5&&!TQ)o.warn.push(["cr",`A parte funda ficou com ${nf(o.funda,2)} m: acima de 2,5 m só para reservar água. Diminua a declividade do fundo ou o comprimento.`]);
@@ -12966,7 +12966,7 @@ function calc(){
     o.rasa=A("rasa",r2v(sh-sL*sd/200),"Levantamentos");o.hm=o.rasa+o.Lw*o.decl/200;o.funda=o.rasa+o.Lw*o.decl/100;o.Hd=o.hm+o.bl;
     if(o.elev){o.D=o.Lw;o.Lb=o.Wb=o.D}else{o.Lb=o.Lw-2*o.ti*o.hm;o.Wb=o.Ww-2*o.ti*o.hm}
     const dif=(a,b)=>isFinite(a)&&isFinite(b)&&Math.abs(a-b)>Math.max(0.02,Math.abs(b)*0.02);o.sugLev={L:sL,W:sW,h:sh,dec:sd,zi:sti,ze:ste,bl:sbl,c:scr};
-    o.difLev=[["comprimento",o.Lw,sL],["largura",o.Ww,sW],["lâmina",o.hm,sh],["declividade",o.decl,sd],["talude interno",o.ti,sti],["talude externo",o.te,ste],["borda livre",o.bl,sbl],["crista",o.cr,scr]].filter(([k,a,b])=>!(o.elev&&["largura","declividade","talude interno"].includes(k))&&!(o.tipo==="alv"&&k==="talude interno")&&dif(a,b)).map(x=>x[0]);
+    o.difLev=[["comprimento",o.Lw,sL],["largura",o.Ww,sW],["coluna",o.hm,sh],["declividade",o.decl,sd],["talude interno",o.ti,sti],["talude externo",o.te,ste],["borda livre",o.bl,sbl],["crista",o.cr,scr]].filter(([k,a,b])=>!(o.elev&&["largura","declividade","talude interno"].includes(k))&&!(o.tipo==="alv"&&k==="talude interno")&&dif(a,b)).map(x=>x[0]);
     if(o.difLev.length){o.V1=o.elev?Math.PI*o.Lw*o.Lw/4*o.hm:o.TQ?o.Lw*o.Ww*o.hm:vol(o.Lb,o.Wb,o.ti,o.hm);o.Vt=o.V1*n;o.warn.unshift(["al",`Os parâmetros digitados (${o.difLev.join(", ")}) diferem dos viveiros desenhados no levantamento. O corte e o aterro abaixo ainda são os do desenho: clique em “🗺 Aplicar aos viveiros do levantamento” para recalcular sobre o terreno.`])}
     else{o.V1=TP.agua/n;o.Vt=TP.agua}
     o.corte=o.corteT=TP.corte;o.aterro=o.aterroT=TP.aterro;o.extra=0;o.mov=TP.corte+TP.aterro;o.grav=TV.filter(x=>x.grav===true).length}
@@ -13071,9 +13071,9 @@ const FLD={
  nViv:["Quantidade de viveiros","un.","Todos com as medidas do viveiro desenhado ou editado (use ➕ Duplicar no desenho técnico)"],
  aerOn:["Aeração mecânica","sel",()=>({auto:"Automática (liga se a biomassa pedir)",sim:"Sim",nao:"Não"})],
  areaDisp:["Área disponível do terreno","ha","Em branco: área do levantamento"],
- aprov:["Aproveitamento em lâmina d'água","%","Parte da área que vira espelho d'água; o resto é dique, canal e bacia (≈ 60–70 %)"],
+ aprov:["Aproveitamento em coluna d'água","%","Parte da área que vira lâmina d'água; o resto é dique, canal e bacia (≈ 60–70 %)"],
  meta:["Meta de produção","kg/ano",""],
- aViv:["Área de cada viveiro (lâmina)","m²","Engorda de peixe: 2.000–10.000 m² (Embrapa); camarão: 1–2,4 ha"],
+ aViv:["Área de cada viveiro (coluna)","m²","Engorda de peixe: 2.000–10.000 m² (Embrapa); camarão: 1–2,4 ha"],
  dens:["Densidade de estocagem","ind/m²","Camarão: semi 6–20, intensivo 20–100 (aula Carcinicultura/UFMA); peixe semi: 3–5 peixes/m² no máximo"],
  w0:["Peso na estocagem","g","Juvenil/alevino II; camarão: PL10 ≈ 0,01 g"],
  wf:["Peso de despesca","g",""],
@@ -13094,17 +13094,17 @@ const FLD={
  cristaT:["Crista dos diques externos (trafegáveis)","m","Tráfego de trator e caminhão: ≥ 4,5 m (SENAR)"],
  bl:["Borda livre","m","Até 5.000 m²: 0,30–0,40 m; acima: 0,40–0,50 m"],
  fc:["Fator corte : aterro","","1 a 1,2 m³ de corte por m³ de dique compactado (SENAR)"],
- cEv:["Coeficiente da evaporação","× 1","1 = evaporação da aba Local (lâmina livre); tanque classe A × 0,81 (Boyd)"],
+ cEv:["Coeficiente da evaporação","× 1","1 = evaporação da aba Local (coluna livre); tanque classe A × 0,81 (Boyd)"],
  ren:["Renovação de água","% ao dia","Semi-intensivo: 1–5 % ao dia; reposição só por perdas: 0"],
  encD:["Encher cada viveiro em","dias","Até 4 dias (SENAR)"],
  zFonte:["Cota do nível da fonte de água","m",""],zCheg:["Cota de chegada da água","m","Em branco: topo do dique + 0,5 m"],
- bacia:["Bacia de sedimentação","% da lâmina","Recebe a água da drenagem e da despesca antes de devolver ao rio"],
+ bacia:["Bacia de sedimentação","% da coluna","Recebe a água da drenagem e da despesca antes de devolver ao rio"],
  nAerV:["Aeradores por viveiro","un.","Em branco: calculado pela biomassa (aeradores de pás de 2 HP)"],
  dren:["Lado da comporta de drenagem (monge)","sel",()=>({auto:"Automático (fim do comprimento)",S:"Sul",N:"Norte",L:"Leste",O:"Oeste"})],
  nColeta:["Pontos de coleta de água por viveiro","un.","Para medir OD, temperatura e pH (AquaNictemeral). 1 perto do aerador; 2º na entrada; 3º na comporta de saída"],
  dColeta:["Distância do aerador ao ponto de coleta","m","Em branco: 1/3 do comprimento"],
  larCmp:["Largura da comporta / monge","m","Em branco: 0,6 m"],
- nF:["Funcionários fixos","un.","Em branco: 1 para cada 3 ha de lâmina"],projPct:["Elaboração do projeto","% do investimento",""]};
+ nF:["Funcionários fixos","un.","Em branco: 1 para cada 3 ha de coluna"],projPct:["Elaboração do projeto","% do investimento",""]};
 const GRP=[["Estrutura, espécie, sistema e tamanho",["tipo","sp","sis","aerOn","dim","areaDisp","aprov","meta","nViv","aViv"]],["Biologia e ciclo",["dens","w0","wf","sob","fca","interv","kgHP"]],
  ["Topografia e solo",["zA","zB","dist","argila","phSolo","infil"]],["Engenharia do viveiro e dos diques",["rel","rasa","decl","ti","te","crista","cristaT","bl","fc"]],["Equipamentos, comportas e pontos de coleta",["nAerV","dren","larCmp","nColeta","dColeta"]],
  ["Água, clima e captação",["cEv","ren","encD","zFonte","zCheg","bacia"]]];
@@ -13156,8 +13156,8 @@ function rapidoHTML(o){const R=V.rap||{},semDados=!o.medido,f=R.forma||"r3";
    ${R.feito&&!o.medido?rapidoResumo(o):""}</div>`}
 function rapidoResumo(o){const f=(x,d)=>nf(x,d);
   return `<div class="vr-r"><b>📐 Engenharia adotada para ${E(o.S.n.toLowerCase())} · ${E(SIS[o.sis].split(" (")[0].toLowerCase())}</b><ul>
-   <li>${f(o.n,0)} ${o.uni}(s) ${o.elev?`circular(es) de Ø ${f(o.D,1)} m`:`de ${f(o.Lw,1)} × ${f(o.Ww,1)} m`} (${f(o.aViv,0)} m² de lâmina cada) em ${f(o.rows,0)} fila(s)</li>
-   <li>Lâmina média ${f(o.hm,2)} m (rasa ${f(o.rasa,2)} m · funda ${f(o.funda,2)} m) · borda livre ${f(o.bl,2)} m</li>
+   <li>${f(o.n,0)} ${o.uni}(s) ${o.elev?`circular(es) de Ø ${f(o.D,1)} m`:`de ${f(o.Lw,1)} × ${f(o.Ww,1)} m`} (${f(o.aViv,0)} m² de coluna cada) em ${f(o.rows,0)} fila(s)</li>
+   <li>Coluna média ${f(o.hm,2)} m (rasa ${f(o.rasa,2)} m · funda ${f(o.funda,2)} m) · borda livre ${f(o.bl,2)} m</li>
    ${o.elev?"":`<li>Talude interno ${f(o.ti,1)} : 1 · externo ${f(o.te,1)} : 1 · crista ${f(o.cr,1)} m · declividade do fundo ${f(o.decl,2)} %</li>`}
    <li>${E(o.estr||"Dreno")} de ${f(o.dDr,0)} mm · abastecimento de ${f(o.dAb&&o.dAb.dc,0)} mm · vazão de projeto ${f(o.Qls,1)} L/s</li>
    <li>${o.aerViv?`${f(o.aerViv,0)} aerador(es) de 2 HP por viveiro`:"Sem aeração mecânica"} · terraplenagem ${f(o.mov,0)} m³ · investimento ${brl(o.invTot)}</li></ul>
@@ -13202,10 +13202,10 @@ function update(){if(!el||el.hidden)return;const o=calc();vvUltO=o;vvUltT=Date.n
    else if(vvSide!=="mapa"){const cb=document.getElementById("vv-cad");if(cb&&window.gfCADInto)T(()=>gfCADInto(cb,q,tit,o.medido?(()=>window.topoCADConjunto&&topoCADConjunto()):(qq=>gfLayoutUnidades(qq))))}
    else{const mb=document.getElementById("vv-mapa");if(mb&&window.gfMapaInto)T(()=>gfMapaInto(mb,o.medido&&o.difLev&&o.difLev.length&&!o.elev?q:null))}}
   document.getElementById("vv-kpi").innerHTML=`<div class="vv-k">${[
-    kp(o.TQ?(o.elev?"Tanques":"Raceways"):"Viveiros",nf(o.n,0),"",`${nf(o.aViv,0)} m² cada${o.medido?" · do levantamento":` · ${o.rows} fila(s)`}`),kp("Lâmina d'água",nf(o.ha,2),"ha",`${nf(o.Vt,0)} m³ de água`),
+    kp(o.TQ?(o.elev?"Tanques":"Raceways"):"Viveiros",nf(o.n,0),"",`${nf(o.aViv,0)} m² cada${o.medido?" · do levantamento":` · ${o.rows} fila(s)`}`),kp("Coluna d'água",nf(o.ha,2),"ha",`${nf(o.Vt,0)} m³ de água`),
     kp("Produção",nf(o.prod/1000,1),"t/ano",`${nf(o.ciclos,1)} ciclos de ${nf(o.cicloD,0)} dias`),kp("Biomassa final",nf(o.Bha,0),"kg/ha",o.aerOn?`aeração: ${nf(o.HPinst,0)} HP`:"sem aeração",o.precisaAer&&!o.aerOn?"warn":""),
     kp("Terraplenagem",nf(o.mov,0),"m³",`corte ${nf(o.corteT,0)} · aterro ${nf(o.aterroT,0)}`),kp("Vazão de projeto",nf(o.Qls,1),"L/s",`${nf(o.Qlsha,1)} L/s/ha · ${o.grav?"por gravidade":"bomba de "+nf(o.motor,1)+" cv"}`),
-    kp("Investimento",brl(o.invTot),"",`${brl(o.invTot/o.ha)}/ha de lâmina`),kp("Custo de produção",brl(o.cKg,2),"/kg",`venda a ${brl(o.p.venda,2)}/kg`,o.cKg>o.p.venda?"warn":"ok"),
+    kp("Investimento",brl(o.invTot),"",`${brl(o.invTot/o.ha)}/ha de coluna`),kp("Custo de produção",brl(o.cKg,2),"/kg",`venda a ${brl(o.p.venda,2)}/kg`,o.cKg>o.p.venda?"warn":"ok"),
     kp("TIR",isFinite(o.TIR)?nf(o.TIR,1)+" %":"—","",`VPL ${brl(o.VPL)} (TMA ${nf(o.tma*100,0)} %)`,isFinite(o.TIR)&&o.TIR>=o.tma*100?"ok":"warn"),kp("Retorno do capital",isFinite(o.PRC)?nf(o.PRC,1):"—",isFinite(o.PRC)?"anos":"",`RBC ${n2(o.RBC)}`)].join("")}</div>`;
   if(o.dim==="area"&&o.n>100){const ah=nf(o.areaDisp,1)+" ha",fonte=String(V.areaDisp??"").trim()!==""?`o valor digitado no campo “Área disponível do terreno” (${ah})`:o.src&&o.src.areaDisp==="Levantamentos"?`a área coberta pelo levantamento (${ah}), porque o campo “Área disponível do terreno” está em branco`:`o valor padrão (${ah})`;
     const temViv=T(()=>{const r=window.topoResumo&&topoResumo();return r&&r.n>0?r.n:0},0);
@@ -13242,7 +13242,7 @@ function corteSVG(o){if(o.TQ)return tanqueSVG(o);const W=720,H=230,top=34,bot=H-
    <line x1="${yr(xW1)}" x2="${yr(xW2)}" y1="${yr(yW)}" y2="${yr(yW)}" stroke="#3b82c4" stroke-width="1.5"/>
    ${lab((X[1]+X[2])/2,yC-8,`crista ${nf(o.crT,1)} m`)}${lab((X[5]+X[6])/2,yC-8,`crista ${nf(o.cr,1)} m`)}
    ${lab((X[3]+X[4])/2,yB+16,`fundo ≈ ${nf(o.Wb,1)} m (largura) × ${nf(o.Lb,1)} m`)}
-   ${lab((X[3]+X[4])/2,(yW+yB)/2+4,`lâmina média ${nf(o.hm,2)} m`,"middle","#1d5f99")}
+   ${lab((X[3]+X[4])/2,(yW+yB)/2+4,`coluna média ${nf(o.hm,2)} m`,"middle","#1d5f99")}
    ${lab(X[0]+4,yG-6,"terreno natural","start")}
    ${lab((X[0]+X[1])/2-6,(yG+yC)/2,`${nf(o.te,1)}:1`,"end")}${lab((X[2]+X[3])/2+6,(yC+yB)/2,`${nf(o.ti,1)}:1`,"start")}
    </svg>`}
@@ -13265,10 +13265,10 @@ const card=(t,s,b)=>`<section class="card"><div class="card-head"><h2>${t}${s?`<
 function unidadesHTML(o){const L=o.TV;return `<div class="vv-box"><h3>Unidades projetadas sobre o terreno (aba Levantamentos)</h3><div class="scroll"><table class="vv-t rsp"><thead><tr><th>Unidade</th><th>Medidas</th><th>Fundo / água / crista (m)</th><th>Corte</th><th>Aterro</th><th>Drenagem</th></tr></thead><tbody>${L.map(x=>`<tr><td>${E(x.nome)}<small>${E(({esc:"escavado",rev:"geomembrana",alv:"alvenaria",elev:"elevado"})[x.tipo]||"")}${x.cob?" coberto":""}</small></td><td data-l="Medidas">${x.tipo==="elev"?"Ø "+nf(x.D||x.L,1)+" m":nf(x.L,0)+" × "+nf(x.W,0)+" m"} · ${nf(x.h,2)} m</td><td data-l="Cotas">${nf(x.zF,2)} / ${nf(x.zA,2)} / ${nf(x.zC,2)}</td><td data-l="Corte">${nf(x.corte,0)} m³</td><td data-l="Aterro">${nf(x.aterro,0)} m³</td><td data-l="Drenagem">${x.grav===true?"por gravidade":x.grav===false?"precisa de bomba":"—"}</td></tr>`).join("")}</tbody></table></div><div class="vv-btns"><a href="#" class="btn" data-vgo="topo">Ver a planta no levantamento</a></div></div>`}
 function outHTML(o){const TP=o.TP,C=window.agCharts;
   const un=o.uni,unP=un+"(s)";
-  let h=card(o.TQ?`📐 Dimensões dos ${o.elev?"tanques":"raceways"}`:"📐 Dimensões dos viveiros e dos diques",`${nf(o.n,0)} ${unP} · ${E(o.tipoN.toLowerCase())}${o.elev?` · Ø ${nf(o.D,1)} m`:` de ${nf(o.Lw,1)} × ${nf(o.Ww,1)} m na lâmina d'água`}${o.TQ?"":" · solo "+o.solo}${o.medido?" · 🔗 medido na aba Levantamentos":""}`,
-   `<div class="vv-2"><div class="vv-box"><h3>Cada ${un}</h3>${dl(o.TQ?[["Área da lâmina d'água",nf(o.aViv,0)+" m²",1],o.elev?["Diâmetro",nf(o.D,2)+" m"]:["Comprimento × largura",`${nf(o.Lw,1)} × ${nf(o.Ww,1)} m`],["Altura da água",nf(o.hm,2)+" m"],["Volume de água",nf(o.V1,0)+" m³",1],["Altura da parede",nf(o.Hd,2)+" m"],["Borda livre",nf(o.bl,2)+" m"],
+  let h=card(o.TQ?`📐 Dimensões dos ${o.elev?"tanques":"raceways"}`:"📐 Dimensões dos viveiros e dos diques",`${nf(o.n,0)} ${unP} · ${E(o.tipoN.toLowerCase())}${o.elev?` · Ø ${nf(o.D,1)} m`:` de ${nf(o.Lw,1)} × ${nf(o.Ww,1)} m na coluna d'água`}${o.TQ?"":" · solo "+o.solo}${o.medido?" · 🔗 medido na aba Levantamentos":""}`,
+   `<div class="vv-2"><div class="vv-box"><h3>Cada ${un}</h3>${dl(o.TQ?[["Área da coluna d'água",nf(o.aViv,0)+" m²",1],o.elev?["Diâmetro",nf(o.D,2)+" m"]:["Comprimento × largura",`${nf(o.Lw,1)} × ${nf(o.Ww,1)} m`],["Altura da água",nf(o.hm,2)+" m"],["Volume de água",nf(o.V1,0)+" m³",1],["Altura da parede",nf(o.Hd,2)+" m"],["Borda livre",nf(o.bl,2)+" m"],
        o.elev?["Densidade de projeto",`${nf(BM3[o.sp],1)} kg/m³ (${o.cam?"bioflocos/intensivo":"intensivo com aeração"})`]:null,o.cob?["Cobertura","estufa: sem evaporação nem chuva no balanço"]:null,["Drenagem",`${o.estr} · tubo ${o.dDr} mm`]]
-     :[["Área da lâmina d'água",nf(o.aViv,0)+" m²",1],["Comprimento × largura (lâmina)",`${nf(o.Lw,1)} × ${nf(o.Ww,1)} m`],["Comprimento × largura (fundo)",`${nf(o.Lb,1)} × ${nf(o.Wb,1)} m`],
+     :[["Área da coluna d'água",nf(o.aViv,0)+" m²",1],["Comprimento × largura (coluna)",`${nf(o.Lw,1)} × ${nf(o.Ww,1)} m`],["Comprimento × largura (fundo)",`${nf(o.Lb,1)} × ${nf(o.Wb,1)} m`],
      ["Profundidade rasa → funda",`${nf(o.rasa,2)} → ${nf(o.funda,2)} m`],["Profundidade média",nf(o.hm,2)+" m"],["Volume de água",nf(o.V1,0)+" m³",1],["Altura do dique (fundo → crista)",nf(o.Hd,2)+" m"],
      ["Talude interno / externo",`${nf(o.ti,1)}:1 / ${nf(o.te,1)}:1`],["Borda livre",nf(o.bl,2)+" m"],["Crista interna / externa",`${nf(o.cr,1)} / ${nf(o.crT,1)} m`],o.medido?null:["Base do dique interno / externo",`${nf(o.bi,1)} / ${nf(o.be,1)} m`],
      o.tipo==="rev"?["Revestimento",`geomembrana PEAD · ${nf(o.linA/o.n,0)} m² por viveiro`]:null,["Drenagem",`${o.estr} · tubo ${o.dDr} mm`]])}</div>
@@ -13282,7 +13282,7 @@ function outHTML(o){const TP=o.TP,C=window.agCharts;
      <div class="vv-box"><h3>🔗 Levantamentos e projetos</h3>${TP&&TP.mov>0?dl([["Projeto do levantamento",E(TP.nome||"")],["Viveiros desenhados",nf(TP.n,0)],["Corte / aterro medidos",`${nf(TP.corte,0)} / ${nf(TP.aterro,0)} m³`],["Movimento medido",nf(TP.mov,0)+" m³",1],["Diferença para esta estimativa",nf((o.mov-TP.mov)/TP.mov*100,0)+" %"]])+`<p class="vv-foot">Quando o levantamento com RTK ou drone estiver pronto, o volume medido nele é o que vale para o orçamento. Escolha “Viveiros do levantamento” em <b>Dimensionar por</b>.</p>`:`<p class="vv-foot">Sem projeto de viveiros na aba Levantamentos. A estimativa usa as cotas da aba Local (declividade de ${nf(o.declT,1)} %). Com o levantamento planialtimétrico (RTK/drone, datum SIRGAS 2000), o corte e o aterro passam a ser medidos pelas cotas reais.</p><div class="vv-btns"><a href="#" class="btn" data-vgo="topo">Abrir Levantamentos</a></div>`}</div></div>`);
   // clima
   const mx=Math.max(...o.ag.map(x=>x.dia))||1;
-  h+=card("🌦 Clima e balanço hídrico",`Meteorologia e climatologia (${E(o.climaSrc)}): evaporação + infiltração − chuva sobre ${nf(o.ha,2)} ha de lâmina, mais a renovação`,
+  h+=card("🌦 Clima e balanço hídrico",`Meteorologia e climatologia (${E(o.climaSrc)}): evaporação + infiltração − chuva sobre ${nf(o.ha,2)} ha de coluna, mais a renovação`,
    `<div class="vv-box" style="max-width:820px"><h3>Evaporação, chuva e infiltração (mm/mês)</h3>${C?C.line("vv-cl",[{n:"Evaporação (mm)",pts:o.ag.map((x,i)=>[i+1,x.ev])},{n:"Chuva (mm)",pts:o.ag.map((x,i)=>[i+1,x.pr])},{n:"Infiltração (mm)",pts:o.ag.map((x,i)=>[i+1,x.inf]),dash:"5 4"}],{fx:v=>MES[Math.max(0,Math.min(11,Math.round(v)-1))]||"",fy:v=>nf(v,0),u:"mm",zero:true}):""}</div>
     <div class="vv-2"><div class="vv-box"><h3>Reposição de água por dia, mês a mês</h3><div class="vv-bars">${o.ag.map((x,i)=>`<div><span>${MES[i]}</span><i style="width:${Math.max(2,x.dia/mx*100)}%;background:${x.lam>0?"#d69a1c":"#3b82c4"}"></i><b>${nf(x.dia,0)} m³/d</b></div>`).join("")}</div><p class="vv-foot">Laranja: meses em que a evaporação e a infiltração passam da chuva${o.secos.length?` (${o.secos.join(", ")})`:""}. Azul: a chuva cobre as perdas e o excesso sai pelo extravasor.</p></div>
     <div class="vv-box">${dl([["Evaporação anual",nf(o.evAno,0)+" mm"],["Chuva anual",nf(o.prAno,0)+" mm"],["Infiltração anual",nf(o.infAno,0)+" mm"],["Renovação",nf(o.ren,1)+" % do volume ao dia"],["Reposição no ano",nf(o.repAno,0)+" m³"],["Pico de reposição",`${nf(o.pico,0)} m³/dia em ${o.picoM}`,1],
@@ -13290,10 +13290,10 @@ function outHTML(o){const TP=o.TP,C=window.agCharts;
   h+=card("🔧 Hidráulica e obras","Abastecimento, drenagem, canal e captação",
    `<div class="vv-2"><div class="vv-box"><h3>Abastecimento e drenagem</h3>${dl([["Tubo de entrada por viveiro",`${o.dAb.dc} mm (calculado ${nf(o.dAb.d,0)} mm a 1 m/s)`],["Entrada","no lado do dreno, com tela (mosquiteiro 2 mm na alevinagem)"],["Estrutura de saída",`${o.estr}${o.estr==="Monge"?" (viveiros > 2.000 m²) · altura até a crista":" (viveiros até 2.000 m²)"}`],
      ["Tubo de drenagem",`${o.dDr} mm${o.dDr>o.dDrMin?` (mínimo da tabela SENAR: ${o.dDrMin} mm)`:""}, 20 cm abaixo do fundo, com 2 anéis antipercolação`],["Tempo de esvaziamento",`≈ ${nf(o.tEsv,0)} h (ideal 24–48 h)`,1]])}</div>
-     ${o.TQ?`<div class="vv-box"><h3>Adutora principal</h3>${dl([["Vazão",nf(o.Qls,1)+" L/s"],["Diâmetro",`${o.adut.dc} mm (${nf(o.adut.d,0)} mm a 1 m/s)`],["Distribuição","um registro por tanque; dreno de fundo central ligado à bacia"]])}</div>`:`<div class="vv-box"><h3>Canal de abastecimento (Manning, terra)</h3>${dl([["Vazão",nf(o.Qls,1)+" L/s"],["Base × lâmina",`${nf(o.cb,2)} × ${nf(o.cy,2)} m (+ 0,20 m de folga)`],["Talude do canal","1,5:1 · declividade 0,05 % · n = 0,025"],["Largura no topo",nf(o.cTopo,2)+" m"],["Velocidade",`${nf(o.cVel,2)} m/s ${o.cVel<0.3?"(baixa: assoreia)":o.cVel>0.9?"(alta: erode)":"(ok)"}`],["Comprimento (abastecimento + drenagem)",nf(o.cLen*(1+o.rows),0)+" m"]])}</div>`}
+     ${o.TQ?`<div class="vv-box"><h3>Adutora principal</h3>${dl([["Vazão",nf(o.Qls,1)+" L/s"],["Diâmetro",`${o.adut.dc} mm (${nf(o.adut.d,0)} mm a 1 m/s)`],["Distribuição","um registro por tanque; dreno de fundo central ligado à bacia"]])}</div>`:`<div class="vv-box"><h3>Canal de abastecimento (Manning, terra)</h3>${dl([["Vazão",nf(o.Qls,1)+" L/s"],["Base × coluna",`${nf(o.cb,2)} × ${nf(o.cy,2)} m (+ 0,20 m de folga)`],["Talude do canal","1,5:1 · declividade 0,05 % · n = 0,025"],["Largura no topo",nf(o.cTopo,2)+" m"],["Velocidade",`${nf(o.cVel,2)} m/s ${o.cVel<0.3?"(baixa: assoreia)":o.cVel>0.9?"(alta: erode)":"(ok)"}`],["Comprimento (abastecimento + drenagem)",nf(o.cLen*(1+o.rows),0)+" m"]])}</div>`}
      <div class="vv-box"><h3>Captação ${o.grav?"por gravidade":"por bombeamento"}</h3>${dl([["Cota da fonte → chegada",`${nf(o.zFonte,2)} → ${nf(o.zCheg,2)} m`],["Desnível",nf(o.Hg,2)+" m"],o.grav?["Bomba","não precisa: a fonte está acima da chegada",1]:["Altura manométrica (+15 % perdas)",nf(o.Hm,1)+" m"],
        o.grav?null:["Potência",`${nf(o.cv,1)} cv → motor de ${nf(o.motor,1)} cv`,1],o.grav?null:["Bombeamento",`${nf(o.hBomba,0)} h/ano · ${nf(o.kWhB,0)} kWh/ano`]])}</div>
-     <div class="vv-box"><h3>Bacia de sedimentação</h3>${dl([["Área",nf(o.baciaA,0)+" m² ("+nf(o.bacia,0)+" % da lâmina)"],["Volume (1,5 m)",nf(o.baciaV,0)+" m³"],["Retém",nf(o.baciaV/o.V1*100,0)+" % do volume de um viveiro"]])}<p class="vv-foot">APP: mantenha os viveiros fora da faixa marginal (30 m em rios de até 10 m de largura; 50 m de nascentes).</p></div></div>`);
+     <div class="vv-box"><h3>Bacia de sedimentação</h3>${dl([["Área",nf(o.baciaA,0)+" m² ("+nf(o.bacia,0)+" % da coluna)"],["Volume (1,5 m)",nf(o.baciaV,0)+" m³"],["Retém",nf(o.baciaV/o.V1*100,0)+" % do volume de um viveiro"]])}<p class="vv-foot">APP: mantenha os viveiros fora da faixa marginal (30 m em rios de até 10 m de largura; 50 m de nascentes).</p></div></div>`);
   // produção
   const RP=o.RP,M=o.M;
   h+=card("🐟 Produção e manejo",`${E(o.S.n)} · ${nf(o.dens,1)} ind/m² · ${nf(o.w0,o.w0<1?2:0)} → ${nf(o.wf,o.wf<50?1:0)} g · ritmo de crescimento ${nf(o.rit,0)} %${o.ritSrc?" (clima da aba Local)":""}`,
@@ -13304,7 +13304,7 @@ function outHTML(o){const TP=o.TP,C=window.agCharts;
      <div class="vv-box"><h3>Aeração e oxigênio</h3>${dl([["Limite sem aeração",nf(o.S.lim,0)+" kg/ha"],["Aeração",o.aerOn?`${nf(o.HPha,1)} HP/ha → ${nf(o.aerViv,0)} aerador(es) de pás de 2 HP por viveiro`:"não necessária",1],
        o.aerOn?["Funcionamento",`${nf(o.hAer,0)} h/noite em ≈ ${nf(o.diasAer,0)} dias do ciclo`]:null,o.aerOn?["Energia de aeração",nf(o.kWhA,0)+" kWh/ano"]:null])}<p class="vv-foot">${o.cam?"Camarão: 1 HP para cada 300–500 kg acima de ≈ 1,5 t/ha (Global Seafood Alliance).":"Acima de 4.000 kg/ha a aeração é recomendada e acima de 6.000 kg/ha é preciso aeração de emergência à noite (aula Sistemas de Produção/UFMA)."} Ligue os aeradores quando o OD do amanhecer cair perto de 3–4 mg/L (monitoramento no AquaNictemeral).</p></div>
      <div class="vv-box"><h3>Preparo do viveiro</h3>${dl([["Calagem inicial",`${nf(o.calIni,0)} kg de calcário (${nf(o.calIni/o.Alam*1000,0)} kg/1.000 m²)`,1],["Calagem de manutenção","25 % da inicial por ciclo = "+nf(o.calMan,0)+" kg"],["Cal virgem nas poças que não secam","500 kg/ha (desinfecção)"],
-       ["Fertilização preparatória",`ureia 1,5 g/m³ + 2 × 1,0 g/m³ = ${nf(o.ureia/o.ciclos,0)} kg por ciclo`],["Lâmina no povoamento","50–60 cm, subindo até o nível máximo"],
+       ["Fertilização preparatória",`ureia 1,5 g/m³ + 2 × 1,0 g/m³ = ${nf(o.ureia/o.ciclos,0)} kg por ciclo`],["Coluna no povoamento","50–60 cm, subindo até o nível máximo"],
        o.arg<25?["Impermeabilização",`adubo orgânico 25–50 t/ha, bentonita 5–30 kg/m² ou geomembrana PEAD`,1]:null])}<p class="vv-foot">Dose de calcário pela maior entre o pH do solo (${nf(o.phSolo,1)}) e a alcalinidade da água (${isFinite(o.wq.alc.v)?nf(o.wq.alc.v,0)+" mg/L":"sem análise"}) — Boyd (1989).</p></div></div>`);
   // economia
   const pin=(k,v)=>`<input data-vvo="pr|${k}" inputmode="decimal" value="${E((V.pr||{})[k]||"")}" placeholder="${s2(v)}">`,vin=(k,v)=>`<input data-vvo="vu|${k}" inputmode="decimal" value="${E((V.vu||{})[k]||"")}" placeholder="${s2(v)}" style="width:56px">`;
@@ -13370,18 +13370,18 @@ function relHTML(o){const TP=o.TP,lo=o.lo,LR=LVr(),LV=LR&&LR.LV?LR.LV:{},pj=T(()
   ${dlr([["Projeto",E(pj?pj.nome:"—")],["Local",E((TP&&TP.local)||LV.loc||"—")],["Coordenadas",lo&&isFinite(lo.lat)?`${n2(lo.lat,5)}°, ${n2(lo.lon,5)}°${lo.utm?` · UTM ${lo.utm.zone}${lo.utm.band}`:""} · SIRGAS 2000`:"—"],
     ["Levantamento topográfico",TP?`${E(TP.nome||"")}${TP.data?" · campo em "+new Date(TP.data+"T12:00").toLocaleDateString("pt-BR"):""} · ${nf(TP.pts,0)} pontos · ${nf(TP.arqs,0)} arquivo(s)`:"não realizado (estimativa pelas cotas da aba Local)"],
     ["Modelo inserido",E((TP&&TP.modelo)||o.tipoN)],["Data do relatório",hoje],["Responsável técnico","______________________________ · CREA ____________ · ART ____________"],["Contratante","______________________________"]])}</div>
-  ${H("Resumo do projeto")}<div class="k">${[["Unidades",`${nf(o.n,0)} ${un}(s)`],["Lâmina d'água",nf(o.ha,3)+" ha"],["Volume de água",nf(o.Vt,0)+" m³"],["Produção",nf(o.prod,0)+" kg/ano"],["Ciclos",`${nf(o.ciclos,2)}/ano · ${nf(o.cicloD,0)} d`],["Terraplenagem",nf(o.mov,0)+" m³"],["Vazão de projeto",nf(o.Qls,1)+" L/s"],["Investimento",brl(o.invTot)],["Custo de produção",brl(o.cKg,2)+"/kg"],["Lucro operacional",brl(o.LO)+"/ano"],["VPL",brl(o.VPL)],["TIR",isFinite(o.TIR)?nf(o.TIR,1)+" %":"—"],["RBC",n2(o.RBC)],["Retorno",isFinite(o.PRC)?nf(o.PRC,1)+" anos":"—"]].map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join("")}</div>
+  ${H("Resumo do projeto")}<div class="k">${[["Unidades",`${nf(o.n,0)} ${un}(s)`],["Coluna d'água",nf(o.ha,3)+" ha"],["Volume de água",nf(o.Vt,0)+" m³"],["Produção",nf(o.prod,0)+" kg/ano"],["Ciclos",`${nf(o.ciclos,2)}/ano · ${nf(o.cicloD,0)} d`],["Terraplenagem",nf(o.mov,0)+" m³"],["Vazão de projeto",nf(o.Qls,1)+" L/s"],["Investimento",brl(o.invTot)],["Custo de produção",brl(o.cKg,2)+"/kg"],["Lucro operacional",brl(o.LO)+"/ano"],["VPL",brl(o.VPL)],["TIR",isFinite(o.TIR)?nf(o.TIR,1)+" %":"—"],["RBC",n2(o.RBC)],["Retorno",isFinite(o.PRC)?nf(o.PRC,1)+" anos":"—"]].map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join("")}</div>
   ${H("Diagnóstico do local")}<h3>Clima (${E(o.climaSrc)})</h3>${tb(["Mês","T média (°C)","Chuva (mm)","Evaporação (mm)","Infiltração (mm)","Reposição (m³/dia)"],o.cl.map((x,i)=>[MES[i],nf(x.tm,1),nf(o.ag[i].pr,0),nf(o.ag[i].ev,0),nf(o.ag[i].inf,0),nf(o.ag[i].dia,0)]).concat([{c:["Ano","",nf(o.prAno,0),nf(o.evAno,0),nf(o.infAno,0),nf(o.repAno,0)+" m³"],tot:1}]))}
   ${o.cob?"<p class=foot>Tanques cobertos: a evaporação e a chuva não entram no balanço.</p>":""}
   <h3>Terreno e solo</h3>${dlr([["Declividade do terreno",nf(o.declT,2)+" %"],["Argila",nf(o.arg,0)+" % ("+o.solo+")"],["Infiltração adotada",nf(o.infil,1)+" mm/dia"],["pH do solo",nf(o.phSolo,1)]])}
   <h3>Limnologia (água da fonte)</h3>${tb(["Parâmetro","Valor","Faixa para "+E(o.S.n),"Situação"],Object.entries(WQ).map(([k,w])=>[w.n+(w.u?" ("+w.u+")":""),isFinite(o.wq[k].v)?nf(o.wq[k].v,k==="nh3"?3:1):"—",fxTxt(o.wq[k].fx),st(o.wq[k].v,o.wq[k].fx)]))}
   ${TP?`${H("Levantamento topográfico e planta")}${dlr([["Levantamento",E(TP.nome||"")],["Área levantada",nf(TP.ha,3)+" ha"],["Pontos usados",nf(TP.pts,0)],["Unidades desenhadas",nf(TP.n,0)]])}${mapa?`<div class="mapa">${mapa}</div><p class="foot">Planta do levantamento com curvas de nível e unidades projetadas (aba Levantamentos e projetos).</p>`:""}`:""}
-  <div class="pb"></div>${H(`Projeto das unidades (${E(o.tipoN.toLowerCase())})`)}${dlr(o.TQ?[["Área da lâmina por unidade",nf(o.aViv,0)+" m²"],o.elev?["Diâmetro",nf(o.D,2)+" m"]:["Comprimento × largura",`${nf(o.Lw,1)} × ${nf(o.Ww,1)} m`],["Altura da água",nf(o.hm,2)+" m"],["Altura da parede",nf(o.Hd,2)+" m"],["Volume por unidade",nf(o.V1,0)+" m³"],["Drenagem",`${o.estr} · ${o.dDr} mm`]]
-    :[["Área da lâmina por viveiro",nf(o.aViv,0)+" m²"],["Lâmina (comprimento × largura)",`${nf(o.Lw,1)} × ${nf(o.Ww,1)} m`],["Fundo (comprimento × largura)",`${nf(o.Lb,1)} × ${nf(o.Wb,1)} m`],["Profundidade rasa → funda",`${nf(o.rasa,2)} → ${nf(o.funda,2)} m`],["Declividade do fundo",nf(o.decl,2)+" %"],["Volume por viveiro",nf(o.V1,0)+" m³"],["Taludes interno / externo",`${nf(o.ti,1)}:1 / ${nf(o.te,1)}:1`],["Borda livre",nf(o.bl,2)+" m"],["Crista interna / externa",`${nf(o.cr,1)} / ${nf(o.crT,1)} m`],o.tipo==="rev"?["Revestimento",`geomembrana PEAD, ${nf(o.linA,0)} m² no total`]:null,["Drenagem",`${o.estr} · ${o.dDr} mm`]])}
+  <div class="pb"></div>${H(`Projeto das unidades (${E(o.tipoN.toLowerCase())})`)}${dlr(o.TQ?[["Área da coluna por unidade",nf(o.aViv,0)+" m²"],o.elev?["Diâmetro",nf(o.D,2)+" m"]:["Comprimento × largura",`${nf(o.Lw,1)} × ${nf(o.Ww,1)} m`],["Altura da água",nf(o.hm,2)+" m"],["Altura da parede",nf(o.Hd,2)+" m"],["Volume por unidade",nf(o.V1,0)+" m³"],["Drenagem",`${o.estr} · ${o.dDr} mm`]]
+    :[["Área da coluna por viveiro",nf(o.aViv,0)+" m²"],["Coluna (comprimento × largura)",`${nf(o.Lw,1)} × ${nf(o.Ww,1)} m`],["Fundo (comprimento × largura)",`${nf(o.Lb,1)} × ${nf(o.Wb,1)} m`],["Profundidade rasa → funda",`${nf(o.rasa,2)} → ${nf(o.funda,2)} m`],["Declividade do fundo",nf(o.decl,2)+" %"],["Volume por viveiro",nf(o.V1,0)+" m³"],["Taludes interno / externo",`${nf(o.ti,1)}:1 / ${nf(o.te,1)}:1`],["Borda livre",nf(o.bl,2)+" m"],["Crista interna / externa",`${nf(o.cr,1)} / ${nf(o.crT,1)} m`],o.tipo==="rev"?["Revestimento",`geomembrana PEAD, ${nf(o.linA,0)} m² no total`]:null,["Drenagem",`${o.estr} · ${o.dDr} mm`]])}
   ${corteSVG(o)}${o.medido?tb(["Unidade","Medidas","Fundo / água / crista (m)","Corte (m³)","Aterro (m³)","Drenagem"],o.TV.map(x=>[E(x.nome),x.tipo==="elev"?"Ø "+nf(x.D||x.L,1)+" m":nf(x.L,0)+" × "+nf(x.W,0)+" m",`${nf(x.zF,2)} / ${nf(x.zA,2)} / ${nf(x.zC,2)}`,nf(x.corte,0),nf(x.aterro,0),x.grav===true?"gravidade":x.grav===false?"bomba":"—"])):plantaSVG(o)}${o.medido?secRelHTML(o,H,tb):""}
   ${H("Terraplenagem")}${dlr([["Origem dos volumes",o.medido?"medidos sobre o modelo digital do terreno (aba Levantamentos)":"estimados pela geometria e pela declividade"],["Corte",nf(o.corteT,0)+" m³"],["Aterro compactado",nf(o.aterroT,0)+" m³"],["Decapagem (15 cm)",nf(o.decap,0)+" m³"],["Movimento total",nf(o.mov,0)+" m³"],["Compactação","camadas de até 20–30 cm, umedecidas (Embrapa/SENAR)"],["Custo",brl((o.corteT+o.decap)*o.p.esc+o.aterroT*o.p.comp)]])}
   ${H("Hidráulica e balanço hídrico")}${dlr([["Enchimento de cada unidade",`${nf(o.V1,0)} m³ em ${nf(o.encD,0)} dias`],["Renovação",nf(o.ren,1)+" % ao dia"],["Pico de reposição",`${nf(o.pico,0)} m³/dia (${o.picoM})`],["Vazão de projeto",`${nf(o.Qls,1)} L/s (${nf(o.Qlsha,1)} L/s/ha)`],["Volume captado por ano (outorga)",nf(o.volAno,0)+" m³"],
-    ["Tubo de entrada",o.dAb.dc+" mm"],["Drenagem",`${o.estr}, tubo ${o.dDr} mm, esvaziamento ≈ ${nf(o.tEsv,0)} h`],o.TQ?["Adutora principal",o.adut.dc+" mm"]:["Canal de abastecimento",`base ${n2(o.cb)} m × lâmina ${n2(o.cy)} m, talude 1,5:1, ${n2(o.cVel)} m/s`],
+    ["Tubo de entrada",o.dAb.dc+" mm"],["Drenagem",`${o.estr}, tubo ${o.dDr} mm, esvaziamento ≈ ${nf(o.tEsv,0)} h`],o.TQ?["Adutora principal",o.adut.dc+" mm"]:["Canal de abastecimento",`base ${n2(o.cb)} m × coluna ${n2(o.cy)} m, talude 1,5:1, ${n2(o.cVel)} m/s`],
     ["Captação",o.grav?"por gravidade":`bomba de ${nf(o.motor,1)} cv (Hm ${nf(o.Hm,1)} m), ${nf(o.hBomba,0)} h/ano`],["Bacia de sedimentação",`${nf(o.baciaA,0)} m² × 1,5 m = ${nf(o.baciaV,0)} m³`]])}
   ${H("Produção e manejo")}${dlr([["Densidade",nf(o.dens,2)+" ind/m²"],["Peso inicial → despesca",`${nf(o.w0,o.w0<1?2:0)} → ${nf(o.wf,o.wf<50?1:0)} g`],["Sobrevivência",nf(o.sob,0)+" %"],["Biomassa final",`${nf(o.Bha,0)} kg/ha`],["Produção",`${nf(o.prodC,0)} kg/ciclo · ${nf(o.prod,0)} kg/ano`],["Ração",nf(o.racao,0)+" kg/ano"],["Formas jovens",nf(o.juv,0)+" /ano"],
     ["Aeração",o.aerOn?`${nf(o.HPinst,1)} HP instalados · ${nf(o.kWhA,0)} kWh/ano`:"não necessária"],["Calagem",`${nf(o.calIni,0)} kg inicial + ${nf(o.calMan,0)} kg por ciclo`],["Fertilização preparatória",`ureia ${nf(o.ureia/o.ciclos,0)} kg por ciclo`]])}
@@ -14400,7 +14400,7 @@ function estado(leve){
   const it=[
     {ok:r.arqs>0&&r.pts>0,t:"Dados brutos carregados",d:r.pts?`${I(r.pts)} pontos de ${r.arqs} arquivo${r.arqs===1?"":"s"} (RTK, estação total, MDT ou nuvem LAS)`:"Importe os arquivos do levantamento em Levantamento › Dados brutos."},
     {ok:temSup,t:"Superfície do terreno (MDT)",d:temSup?"Terreno modelado a partir dos pontos":"Precisa de pelo menos 3 pontos com cota."},
-    {ok:r.n>0,t:"Viveiros ou tanques projetados",d:r.n?`${r.n} unidade${r.n===1?"":"s"} · ${N(r.esp/10000,2)} ha de espelho d'água`:"Use “Inserir e calcular o projeto” ou a Calculadora › Aplicar aos viveiros do levantamento."},
+    {ok:r.n>0,t:"Viveiros ou tanques projetados",d:r.n?`${r.n} unidade${r.n===1?"":"s"} · ${N(r.esp/10000,2)} ha de lâmina d'água`:"Use “Inserir e calcular o projeto” ou a Calculadora › Aplicar aos viveiros do levantamento."},
     {ok:r.corte+r.aterro>0,t:"Corte e aterro calculados",d:r.corte+r.aterro>0?`${I(r.corte)} m³ de corte · ${I(r.aterro)} m³ de aterro`:"Sai junto com os viveiros."},
     {ok:secOk,t:"Seções transversais (estacas)",d:secOk?(S?`${S.vs.length} unidade${S.vs.length===1?"":"s"} com seções a cada ${N(S.vs[0].du,0)} m`:"Prontas para a planilha e o relatório"):"Precisa de terreno e viveiros."},
     {ok:r.custo>0,t:"Custo da terraplenagem",d:r.custo>0?`${R(r.custo)} (corte a R$ ${N(r.pc,2)}/m³, aterro a R$ ${N(r.pa,2)}/m³)`:"Preencha os preços do corte e do aterro em Levantamento."}
@@ -14430,8 +14430,8 @@ function abrir(){
     <div class="nt">${E(r.nome||"Projeto")}${r.local?" · "+E(r.local):""}</div>
     <ul class="ck">${it.map(x=>`<li><span class="i">${x.ok?"✅":"⬜"}</span><span><b>${x.t}</b><small>${E(x.d)}</small></span></li>`).join("")}
       <li><span class="i">${ok?"✅":"⬜"}</span><span><b>Relatório final</b><small>${ok?"Pronto para ver, imprimir, baixar ou exportar":"Já dá para abrir, mas os itens acima ainda não aparecem completos nele"}</small></span></li></ul>
-    ${r.n?`<div class="kp"><div><b>${N(r.esp/10000,2)} ha</b>espelho d'água</div><div><b>${I(r.agua)} m³</b>de água</div><div><b>${I(r.corte)} m³</b>de corte</div><div><b>${I(r.aterro)} m³</b>de aterro</div><div><b>${I(Math.abs(sal))} m³</b>${sal>=0?"sobrando (bota-fora)":"faltando (empréstimo)"}</div><div><b>${R(r.custo)}</b>terraplenagem</div></div>
-    <table><thead><tr><th>Unidade</th><th>Espelho (m²)</th><th>Água (m³)</th><th>Corte (m³)</th><th>Aterro (m³)</th>${S?"<th>Estacas</th>":""}</tr></thead><tbody>
+    ${r.n?`<div class="kp"><div><b>${N(r.esp/10000,2)} ha</b>lâmina d'água</div><div><b>${I(r.agua)} m³</b>de água</div><div><b>${I(r.corte)} m³</b>de corte</div><div><b>${I(r.aterro)} m³</b>de aterro</div><div><b>${I(Math.abs(sal))} m³</b>${sal>=0?"sobrando (bota-fora)":"faltando (empréstimo)"}</div><div><b>${R(r.custo)}</b>terraplenagem</div></div>
+    <table><thead><tr><th>Unidade</th><th>Lâmina (m²)</th><th>Água (m³)</th><th>Corte (m³)</th><th>Aterro (m³)</th>${S?"<th>Estacas</th>":""}</tr></thead><tbody>
     ${viv.map(v=>`<tr><td>${E(v.nome)}${v.grav===false?' <span title="O dreno não escoa por gravidade">⚠️</span>':""}</td><td>${I(v.esp)}</td><td>${I(v.agua)}</td><td>${I(v.corte)}</td><td>${I(v.aterro)}</td>${S?`<td>${sec[v.nome]?sec[v.nome].linhas.length:"—"}</td>`:""}</tr>`).join("")}
     </tbody></table>${viv.some(v=>v.grav===false)?'<p class="nt">⚠️ Em pelo menos um viveiro o dreno não escoa por gravidade: confira a cota do fundo ou preveja bombeamento.</p>':""}`:""}
     <div class="ac">
@@ -14736,7 +14736,7 @@ function gfCAD(q){
   const dimV=(y1,y2,x,xo,t,lado)=>{const tx=lado<0?x-7:x+7;return `<g class="fi"><path d="M${fx(xo)} ${fx(y1)}H${fx(x+(lado<0?-4:4))}M${fx(xo)} ${fx(y2)}H${fx(x+(lado<0?-4:4))}M${fx(x)} ${fx(y1-6)}V${fx(y2+6)}${tick(x,y1)}${tick(x,y2)}" stroke="${C.dim}" stroke-width="1" fill="none"/><text transform="translate(${fx(tx)} ${fx((y1+y2)/2)}) rotate(-90)" fill="${C.dimT}" font-size="12.5" text-anchor="middle" dy="${lado<0?0:9}">${t}</text></g>`};
   if(circ){out.push(dimH(X(-R),X(R),Y(EB)-28,Y(0),`Ø ${nf(2*R,2)} m`),dimH(X(-Ao),X(Ao),Y(EB)-52,Y(0),`plataforma Ø ${nf(2*Ao,2)} m`))}
   else{
-    out.push(dimH(X(-A),X(A),Y(EB)-30,Y(B),`L = ${nf(2*A,2)} m (espelho)`),dimH(X(-Ao),X(Ao),Y(EB)-56,Y(Bo),`${nf(2*Ao,2)} m (externo da crista)`));
+    out.push(dimH(X(-A),X(A),Y(EB)-30,Y(B),`L = ${nf(2*A,2)} m (lâmina)`),dimH(X(-Ao),X(Ao),Y(EB)-56,Y(Bo),`${nf(2*Ao,2)} m (externo da crista)`));
     out.push(dimV(Y(B),Y(-B),X(EA)+64,X(A),`W = ${nf(2*B,2)} m`,1),dimV(Y(Bo),Y(-Bo),X(EA)+40,X(Ao),`${nf(2*Bo,2)} m`,1));
     if(c>0)out.push(dimH(X(-Ao),X(-Ai),Y(-Bo*.55),Y(-Bo*.55),`c = ${nf(c,1)}`));
   }
@@ -14780,7 +14780,7 @@ function gfCAD(q){
   if(!circ){const sd=-Bf*.55;out.push(dimVS(zF,zA,sd,`h ${nf(h,2)}`));if(bl>0)out.push(dimVS(zA,zC,sd,`bl ${nf(bl,2)}`))}
   else out.push(dimVS(zF,zA,-R*.5,`h ${nf(h,2)}`));
   const yb=szy(zmin)+22;
-  if(!circ){out.push(dimH(sx(-Bf),sx(Bf),yb,szy(zF),`fundo ${nf(2*Bf,2)} m`),dimH(sx(-B),sx(B),yb+24,szy(zA),`espelho ${nf(2*B,2)} m`));
+  if(!circ){out.push(dimH(sx(-Bf),sx(Bf),yb,szy(zF),`fundo ${nf(2*Bf,2)} m`),dimH(sx(-B),sx(B),yb+24,szy(zA),`lâmina ${nf(2*B,2)} m`));
     if(c>0)out.push(dimH(sx(Bi),sx(Bo),szy(zC)-16,szy(zC),`crista ${nf(c,1)}`));
     const mi=(Bf+Bi)/2,mo=Bo+Math.min(toe,6)/2;
     if(zi>0)out.push(`<text x="${fx(sx(-mi)-8)}" y="${fx(szy((zF+zC)/2))}" fill="${C.txt}" font-size="12" text-anchor="end" class="fi">1 : ${nf(zi,1)}</text>`);
@@ -14979,7 +14979,7 @@ function gfCADConj(Q,q){const G=Q.unidades.map(gfGeoU);if(!G.length)return "";co
   o.push(`<g class="fi" font-size="11.5" fill="${C.txt}"><rect x="${W0-330}" y="${fx(sy-8)}" width="14" height="9" fill="#dc2626"/><text x="${W0-312}" y="${fx(sy)}">comporta / monge</text><circle cx="${W0-190}" cy="${fx(sy-4)}" r="6" fill="#1f2937" stroke="#f8fafc"/><text x="${W0-180}" y="${fx(sy)}">aerador</text><circle cx="${W0-112}" cy="${fx(sy-4)}" r="5" fill="#f59e0b"/><text x="${W0-102}" y="${fx(sy)}">ponto de coleta</text></g>`);
   o.push(`<g class="fi"><rect x="24" y="${fx(sy)}" width="${fx(sb*k/2)}" height="6" fill="${C.txt}"/><rect x="${fx(24+sb*k/2)}" y="${fx(sy)}" width="${fx(sb*k/2)}" height="6" fill="none" stroke="${C.txt}"/><text x="24" y="${fx(sy-6)}" fill="${C.txt}" font-size="11">0</text><text x="${fx(24+sb*k)}" y="${fx(sy-6)}" fill="${C.txt}" font-size="11" text-anchor="middle">${sb} m</text></g>`);
   // quadro das unidades
-  const abs=G.some(g=>g.abs),temV=G.some(g=>isFinite(+g.corte)),lin=Math.min(G.length,30),ty0=top+PH+10,rh=20,cols=[["Unidade",24],["Medidas (m)",170],["Espelho (m²)",330],[abs?"Fundo / N.A. / crista (m)":"Lâmina / borda livre (m)",470],...(temV?[["Corte (m³)",720],["Aterro (m³)",850]]:[])];
+  const abs=G.some(g=>g.abs),temV=G.some(g=>isFinite(+g.corte)),lin=Math.min(G.length,30),ty0=top+PH+10,rh=20,cols=[["Unidade",24],["Medidas (m)",170],["Lâmina (m²)",330],[abs?"Fundo / N.A. / crista (m)":"Coluna / borda livre (m)",470],...(temV?[["Corte (m³)",720],["Aterro (m³)",850]]:[])];
   o.push(`<g class="fi" font-size="12"><line x1="16" y1="${ty0}" x2="${W0-16}" y2="${ty0}" stroke="#2a3540"/>${cols.map(([t,x])=>`<text x="${x}" y="${ty0+18}" fill="#93a3b1" font-weight="700">${t}</text>`).join("")}`+
     G.slice(0,lin).map((g,i)=>{const y=ty0+18+rh*(i+1),v=[g.nome,g.circ?"Ø "+nf2(2*g.R,1):nf2(2*g.A,1)+" × "+nf2(2*g.B,1),nf2(g.circ?Math.PI*g.R*g.R:4*g.A*g.B,0),abs?`${nf2(g.zF,2)} / ${nf2(g.zA,2)} / ${nf2(g.zC,2)}`:`${nf2(g.h,2)} / ${nf2(g.bl,2)}`,...(temV?[nf2(+g.corte||0,0),nf2(+g.aterro||0,0)]:[])];
       return v.map((t,j)=>`<text x="${cols[j][1]}" y="${y}" fill="${g.sel?"#ffffff":C.txt}"${g.sel?' font-weight="700"':""}>${E2(t)}</text>`).join("")}).join("")+
@@ -15075,7 +15075,7 @@ function gfExpFeats(q,Q){const F=[],U=Q&&Q.unidades?Q.unidades:[Object.assign({}
     const nm=String(u.nome||("V"+(iu+1))),pr={viveiro:nm},area=g.circ?Math.PI*g.R*g.R:4*g.A*g.B;
     F.push({lay:"VIV_CRISTA_EXT",tipo:"pol",pts:shp(g.Ao,g.Bo),props:Object.assign({},pr,{elemento:"crista (borda externa)"})});
     if(!g.circ)F.push({lay:"VIV_CRISTA_INT",tipo:"pol",pts:shp(g.Ai,g.Bi),props:Object.assign({},pr,{elemento:"crista (borda interna)"})});
-    F.push({lay:"VIV_ESPELHO",tipo:"pol",pts:shp(g.A,g.B),props:Object.assign({},pr,{elemento:"espelho d'água",area_m2:Math.round(area),comprimento_m:+(2*g.A).toFixed(2),largura_m:+(2*g.B).toFixed(2),profundidade_m:+g.h.toFixed(2),borda_livre_m:+g.bl.toFixed(2),talude_int:g.zi,talude_ext:g.ze,crista_m:g.c})});
+    F.push({lay:"VIV_ESPELHO",tipo:"pol",pts:shp(g.A,g.B),props:Object.assign({},pr,{elemento:"lâmina d'água",area_m2:Math.round(area),comprimento_m:+(2*g.A).toFixed(2),largura_m:+(2*g.B).toFixed(2),profundidade_m:+g.h.toFixed(2),borda_livre_m:+g.bl.toFixed(2),talude_int:g.zi,talude_ext:g.ze,crista_m:g.c})});
     if(!g.circ&&g.zi>0)F.push({lay:"VIV_FUNDO",tipo:"pol",pts:shp(g.Af,g.Bf),props:Object.assign({},pr,{elemento:"fundo"})});
     const EQ=gfEquip(u,{A:g.A,B:g.B,Ao:g.Ao,Bo:g.Bo,Ai:g.Ai,circ:g.circ,R:g.R});
     EQ.aer.forEach((p,i)=>F.push({lay:"AERADOR",tipo:"pt",pts:[W(p[0],p[1])],txt:"A"+(i+1),props:{viveiro:nm,elemento:"aerador",n:i+1}}));
@@ -15137,7 +15137,7 @@ function gfSVGPng(svg,cb){try{const im=new Image();im.onload=()=>{const W=2000,H
 window.gfExportUI=function(box,anchor){const q=box.__q,Q=box.__Q;if(!q)return;let ov=document.getElementById("gfc-exp");if(ov){ov.remove();if(ov.__box===box)return}
   ov=document.createElement("div");ov.id="gfc-exp";ov.__box=box;const nome=String(Q?(Q.nome||"conjunto"):(q.nome||"viveiro")).normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^\w\-]+/g,"_").slice(0,50);
   ov.innerHTML=`<div class="gx-b" role="dialog" aria-label="Exportar o desenho"><div class="gx-t"><b>⬇ Exportar ${Q?"o conjunto":"o desenho"}</b><button type="button" class="btn" data-x="1">✕</button></div>
-   <button type="button" data-f="dxf"><b>📐 DXF</b><small>AutoCAD, BricsCAD, LibreCAD, QGIS — camadas separadas (espelho, crista, comportas, aeradores, anotações)</small></button>
+   <button type="button" data-f="dxf"><b>📐 DXF</b><small>AutoCAD, BricsCAD, LibreCAD, QGIS — camadas separadas (lâmina, crista, comportas, aeradores, anotações)</small></button>
    <button type="button" data-f="geojson"><b>🌍 GeoJSON</b><small>QGIS e outros SIG — com coordenadas reais (WGS 84 / SIRGAS 2000) e atributos de cada viveiro</small></button>
    <button type="button" data-f="kml"><b>🌐 KML</b><small>Google Earth e Google Maps</small></button>
    <button type="button" data-f="svg"><b>🖼 SVG</b><small>Desenho vetorial (Inkscape, Illustrator, navegador)</small></button>
@@ -15930,7 +15930,7 @@ window.gfExportUI=function(box,anchor){const q=box.__q,Q=box.__Q;if(!q)return;le
 })();
 
 /* ---------- v178: editar o desenho à mão — 2D e 3D, com tela cheia ---------- */
-const EDT={mover:["↖ Selecionar / mover","Arraste uma janela para selecionar vários (da esquerda p/ direita: só o que estiver inteiro dentro; da direita p/ esquerda: o que tocar) e aperte Delete. Shift+clique soma itens. Toque numa anotação para selecionar (abre o painel para mudar nome, medidas ou apagar) e arraste-a para mover. Puxe os quadradinhos brancos do meio da linha para criar um vértice. Arraste os pontos rosa: o canto do espelho muda o tamanho do viveiro; os aeradores e as coletas mudam de lugar; os pontos lilás movem as anotações."],
+const EDT={mover:["↖ Selecionar / mover","Arraste uma janela para selecionar vários (da esquerda p/ direita: só o que estiver inteiro dentro; da direita p/ esquerda: o que tocar) e aperte Delete. Shift+clique soma itens. Toque numa anotação para selecionar (abre o painel para mudar nome, medidas ou apagar) e arraste-a para mover. Puxe os quadradinhos brancos do meio da linha para criar um vértice. Arraste os pontos rosa: o canto do lâmina muda o tamanho do viveiro; os aeradores e as coletas mudam de lugar; os pontos lilás movem as anotações."],
   txt:["🔤 Texto","Toque no desenho onde o texto deve ficar."],cota:["📏 Cota","Toque no início e depois no fim da medida."],lin:["〰 Canal / linha","Toque nos pontos do canal ou tubulação; toque duas vezes (ou em ✓ Terminar linha) para acabar."],
   obj:["🧩 Objetos","Escolha o objeto abaixo e toque no desenho para colocar (pode pôr vários). Depois, em ↖ Selecionar, toque nele para mover, girar, mudar o tamanho, a potência ou repetir em fileira."],
   ret:["▭ Estrutura","Toque em dois cantos opostos (casa de bombas, depósito, bacia de sedimentação…)."],pt:["📍 Ponto","Toque para marcar um ponto (marco, poço, tomada d'água…)."],apagar:["🗑 Apagar","Um clique apaga o que estiver embaixo (fica vermelho antes): objeto, aerador, coleta, comporta, linha, cota ou texto do desenho. Nas linhas, toque em cima do traço. Arraste uma janela para apagar vários de uma vez. Errou? ↶ Desfazer (Ctrl+Z) ou ↺ Repor apagados."],abc:["✏️ Editar texto","Toque em qualquer texto do desenho (nomes, medidas, rótulos) para corrigir, esconder ou voltar ao original; arraste o texto para mudar de lugar."]};
@@ -16216,7 +16216,7 @@ function zonaDe(G){const z=G.zona||lsG("gf-mapa-zona:"+G.id)||"23S",m=String(z).
 let LF=null,lfP=null;
 function carregaLeaflet(){if(window.L&&window.L.map)return Promise.resolve(LF=window.L);if(lfP)return lfP;lfP=new Promise((ok,err)=>{if(!document.querySelector('link[href*="leaflet"]')){const c=document.createElement("link");c.rel="stylesheet";c.href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css";document.head.appendChild(c)}
   const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js";s.onload=()=>ok(LF=window.L);s.onerror=()=>{lfP=null;err(new Error("sem internet para carregar o mapa"))};document.head.appendChild(s)});return lfP}
-const LEG=`<span>Cota</span><span class="gfm-zmin">—</span><span class="gfm-ramp"></span><span class="gfm-zmax">—</span><span><i class="gfm-sw" style="background:rgba(57,198,255,.5);border:1px solid #1d8fd1"></i>espelho d'água</span><span><i class="gfm-sw" style="background:rgba(170,120,60,.35);border:1px solid #8a5a2b"></i>dique / crista</span><span><i class="gfm-sw" style="background:linear-gradient(#3b4752 40%,#fff 40%,#fff 60%,#3b4752 60%)"></i>curvas de nível</span>`;
+const LEG=`<span>Cota</span><span class="gfm-zmin">—</span><span class="gfm-ramp"></span><span class="gfm-zmax">—</span><span><i class="gfm-sw" style="background:rgba(57,198,255,.5);border:1px solid #1d8fd1"></i>lâmina d'água</span><span><i class="gfm-sw" style="background:rgba(170,120,60,.35);border:1px solid #8a5a2b"></i>dique / crista</span><span><i class="gfm-sw" style="background:linear-gradient(#3b4752 40%,#fff 40%,#fff 60%,#3b4752 60%)"></i>curvas de nível</span>`;
 /* uma "vista" = um mapa Leaflet num elemento; o painel flutuante e o mapa da Calculadora são duas vistas */
 function novaVista(el,op){const v={el,op:op||{},MP:null,LY:null,key:"",ajustou:false,previa:null};return v}
 async function montaVista(v){
@@ -16253,7 +16253,7 @@ function desenhaVista(v,forca){
       const pg=LF.polygon(agua,{color:x.sel?"#ffffff":"#1d8fd1",weight:x.sel?3:1.5,fillColor:"#39c6ff",fillOpacity:.5}).addTo(v.LY.viv);
       if(!x.g.circ)LF.polygon(x.fundo.map(ll),{color:"#1e40af",weight:1,dashArray:"4 4",fill:false,interactive:false}).addTo(v.LY.viv);
       pg.bindTooltip(E(x.nome),{permanent:true,direction:"center",className:"gfm-lbl"});
-      pg.bindPopup(`<b>${E(x.nome)}</b><br>${x.g.circ?"Ø "+nf(x.g.D,1)+" m":nf(x.g.L,1)+" × "+nf(x.g.W,1)+" m"} · lâmina ${nf(x.g.h,2)} m<br>Fundo ${nf(x.g.zF,2)} · água ${nf(x.g.zA,2)} · crista ${nf(x.g.zC,2)} m<br>Corte ${nf(x.corte||0,0)} m³ · aterro ${nf(x.aterro||0,0)} m³ · água ${nf(x.agua_m3||0,0)} m³`)}
+      pg.bindPopup(`<b>${E(x.nome)}</b><br>${x.g.circ?"Ø "+nf(x.g.D,1)+" m":nf(x.g.L,1)+" × "+nf(x.g.W,1)+" m"} · coluna ${nf(x.g.h,2)} m<br>Fundo ${nf(x.g.zF,2)} · água ${nf(x.g.zA,2)} · crista ${nf(x.g.zC,2)} m<br>Corte ${nf(x.corte||0,0)} m³ · aterro ${nf(x.aterro||0,0)} m³ · água ${nf(x.agua_m3||0,0)} m³`)}
     const zmin=v.el.querySelector(".gfm-zmin"),zmax=v.el.querySelector(".gfm-zmax");if(zmin)zmin.textContent=nf(G.zmin,1)+" m";if(zmax)zmax.textContent=nf(G.zmax,1)+" m";
     if(st)st.innerHTML=`${nf(G.nPts,0)} pontos${pts.length<G.nPts?` (${nf(pts.length,0)} no mapa)`:""} · ${G.curvas.length} curvas · ${G.viv.length} viveiro${G.viv.length===1?"":"s"} · UTM ${Z.txt}${Z.deArquivo?"":" (confira o fuso)"} · atualizado às ${new Date().toLocaleTimeString("pt-BR")}`;
     const d=v.el.querySelector(".gfm-dot");if(d){d.classList.remove("pisca");void d.offsetWidth;d.classList.add("pisca")}
@@ -16508,7 +16508,7 @@ async function processar(file,prog){const nome=file.name,ext=(nome.split(".").po
   if(r.ll.pts.length||r.ll.polys.length){const all=r.ll.pts.concat(...r.ll.polys);r.centro=[all.reduce((s,x)=>s+x[0],0)/all.length,all.reduce((s,x)=>s+x[1],0)/all.length]}
   return r}
 /* ---------- aplicar e mostrar ---------- */
-const ROT={L:"Comprimento",W:"Largura",aViv:"Área de cada viveiro",h:"Profundidade (lâmina)",ti:"Talude interno",te:"Talude externo",crista:"Crista",bl:"Borda livre",decl:"Declividade do fundo",n:"Número de viveiros",areaDisp:"Área disponível",aer:"Aeradores por viveiro",nCol:"Pontos de coleta por viveiro",dCol:"Aerador → ponto de coleta",dren:"Comporta de drenagem (monge) no lado"};
+const ROT={L:"Comprimento",W:"Largura",aViv:"Área de cada viveiro",h:"Profundidade (coluna)",ti:"Talude interno",te:"Talude externo",crista:"Crista",bl:"Borda livre",decl:"Declividade do fundo",n:"Número de viveiros",areaDisp:"Área disponível",aer:"Aeradores por viveiro",nCol:"Pontos de coleta por viveiro",dCol:"Aerador → ponto de coleta",dren:"Comporta de drenagem (monge) no lado"};
 const UNI={L:"m",W:"m",aViv:"m²",h:"m",ti:": 1",te:": 1",crista:"m",bl:"m",decl:"%",n:"",areaDisp:"ha",aer:"",nCol:"",dCol:"m",dren:""};const LADO={N:"Norte",S:"Sul",L:"Leste",O:"Oeste"};
 function paraV(M){const v={};const s=x=>String(Math.round(x*100)/100).replace(".",",");
   if(M.L&&M.W){v.aViv=s(M.L*M.W);v.rel=s(Math.max(M.L,M.W)/Math.min(M.L,M.W))}else if(M.aViv)v.aViv=s(M.aViv);
@@ -16527,7 +16527,7 @@ function cartao(){if(!R)return "";const M=R.med,ks=Object.keys(ROT).filter(k=>M[
    ${ks.length?`<div class="gfi-sec"><b>📏 Medidas encontradas</b><div class="gfi-ks">${ks.map(k=>`<label><input type="checkbox" data-gk="${k}"${R.desm&&R.desm[k]?"":" checked"}> ${ROT[k]}: <b>${k==="dren"?LADO[M[k]]||M[k]:k==="ti"||k==="te"?nf(M[k],1)+" : 1":["n","aer","nCol"].includes(k)?M[k]:nf(M[k],k==="aViv"||k==="dCol"?0:2)+" "+UNI[k]}</b></label>`).join("")}</div>
      <small>✅ Já preenchido nos campos dos parâmetros abaixo (os campos mudados piscam). Desmarque o que não quiser usar: o campo volta ao valor anterior.</small>${R.alt?`<p class="gfi-av">⚠️ ${E(R.alt.txt)} <button type="button" class="btn" data-gi="alt">Usar largura de ${nf(R.alt.W,1)} m</button></p>`:""}${R.ocr?`<small>🔎 Medidas lidas do texto da imagem (OCR): confira, porque números em desenhos podem sair trocados.</small>`:""}${R.contorno?`<small>Comprimento e largura medidos no ${E(R.contorno.fonte)}${R.contorno.rm?` (rotação ${nf(R.contorno.rm.rot,0)}°)`:""}.</small>`:""}</div>`
      :`<div class="gfi-sec"><b>📏 Medidas</b><p class="muted" style="margin:4px 0">Não achei medidas escritas (comprimento, largura, profundidade, talude…).${R.img?" Use o croqui abaixo para medir na imagem.":""}</p></div>`}
-   ${R.img?`<div class="gfi-sec"><b>✏️ Croqui sobre a ${R.ext==="pdf"?"1ª página do PDF":"imagem"}</b><div class="gfi-bt"><button type="button" class="btn${ks.length?"":" solid"}" data-gi="croqui">✏️ Medir o viveiro na ${R.ext==="pdf"?"planta":"imagem"} (escala + cantos)</button></div><small>Marque dois pontos de uma medida conhecida para dar a escala e depois os cantos do espelho d'água: o app calcula comprimento e largura e desenha em 2D e 3D.</small></div>`:""}
+   ${R.img?`<div class="gfi-sec"><b>✏️ Croqui sobre a ${R.ext==="pdf"?"1ª página do PDF":"imagem"}</b><div class="gfi-bt"><button type="button" class="btn${ks.length?"":" solid"}" data-gi="croqui">✏️ Medir o viveiro na ${R.ext==="pdf"?"planta":"imagem"} (escala + cantos)</button></div><small>Marque dois pontos de uma medida conhecida para dar a escala e depois os cantos do lâmina d'água: o app calcula comprimento e largura e desenha em 2D e 3D.</small></div>`:""}
    ${temC?`<div class="gfi-sec"><b>📍 Localização</b><p style="margin:4px 0">${R.ll.polys.length?`${R.ll.polys.length} contorno(s)`:""}${R.ll.polys.length&&R.ll.pts.length?" · ":""}${R.ll.pts.length?`${R.ll.pts.length.toLocaleString("pt-BR")} ponto(s)${R.terreno?" com cota":""}`:""}${R.gps?" (GPS da foto)":""} · centro ${loc}${R.pts.some(q=>q.e!=null)?` · UTM ${R.zonaTxt}${R.zonaPadrao?" (fuso não informado no arquivo: usei 23S — confira)":""}`:""}</p>
      <div class="gfi-bt"><button type="button" class="btn solid" data-gi="mapa">🗺 Ver no mapa</button><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps?q=${R.centro[0]},${R.centro[1]}">Abrir no Google Maps</a>${R.terreno?`<button type="button" class="btn" data-gi="terreno">⛰ Usar como levantamento do terreno</button>`:""}</div>${R.terreno?`<small>Os pontos têm cota: na aba Levantamento eles viram MDT, curvas de nível, corte e aterro e o 3D com o terreno real.</small>`:""}</div>`:""}
    ${R.texto&&R.texto.trim()?`<details class="gfi-sec"><summary>Texto lido (${R.texto.trim().length.toLocaleString("pt-BR")} caracteres)</summary><pre class="gfi-pre">${E(R.texto.trim().slice(0,2500))}${R.texto.trim().length>2500?"\n…":""}</pre></details>`:""}
@@ -16561,8 +16561,8 @@ function croqui(){if(!R||!R.img)return;let ov=document.getElementById("gfi-cq");
   ov.innerHTML=`<div class="gfi-cq-b"><div class="gfi-cq-h"><b>✏️ Croqui: medir o viveiro na imagem</b><span class="gfi-cq-st"></span><button type="button" class="btn" data-q="desf">↶ Desfazer</button><button type="button" class="btn" data-q="x">Fechar</button></div><div class="gfi-cq-w"><canvas></canvas></div>
    <div class="gfi-cq-f"><label>Distância real entre os 2 pontos da escala (m) <input inputmode="decimal" data-q="dist" placeholder="ex.: 50"></label><label>Viveiros iguais a este <input inputmode="numeric" data-q="n" value="1"></label><button type="button" class="btn solid" data-q="ok" disabled>✅ Aplicar nos parâmetros</button><span class="gfi-cq-r"></span></div></div>`;
   document.body.appendChild(ov);const cv=ov.querySelector("canvas"),ctx=cv.getContext("2d"),img=new Image(),st=ov.querySelector(".gfi-cq-st"),out=ov.querySelector(".gfi-cq-r"),ok=ov.querySelector('[data-q="ok"]'),dist=ov.querySelector('[data-q="dist"]');let esc=[],cant=[],k=1,res=null;
-  const passo=()=>esc.length<2?`1) Toque nas duas pontas de uma medida conhecida (${esc.length}/2)`:cant.length<4?`2) Toque nos cantos do espelho d'água (${cant.length}/4; pode marcar mais e fechar)`:"Pronto: confira a distância da escala e aplique";
-  const calc=()=>{res=null;const dm=numBR(dist.value);if(esc.length===2&&cant.length>=3&&dm>0){const px=Math.hypot(esc[1][0]-esc[0][0],esc[1][1]-esc[0][1]),m=dm/px,rm=retMin(cant.map(p=>[p[0]*m,-p[1]*m]));if(rm){res=rm;out.innerHTML=`Viveiro de <b>${nf(rm.L,1)} × ${nf(rm.W,1)} m</b> · ${nf(rm.areaPoli,0)} m² de espelho`}}else out.textContent="";ok.disabled=!res};
+  const passo=()=>esc.length<2?`1) Toque nas duas pontas de uma medida conhecida (${esc.length}/2)`:cant.length<4?`2) Toque nos cantos do lâmina d'água (${cant.length}/4; pode marcar mais e fechar)`:"Pronto: confira a distância da escala e aplique";
+  const calc=()=>{res=null;const dm=numBR(dist.value);if(esc.length===2&&cant.length>=3&&dm>0){const px=Math.hypot(esc[1][0]-esc[0][0],esc[1][1]-esc[0][1]),m=dm/px,rm=retMin(cant.map(p=>[p[0]*m,-p[1]*m]));if(rm){res=rm;out.innerHTML=`Viveiro de <b>${nf(rm.L,1)} × ${nf(rm.W,1)} m</b> · ${nf(rm.areaPoli,0)} m² de lâmina`}}else out.textContent="";ok.disabled=!res};
   const desenha=()=>{ctx.clearRect(0,0,cv.width,cv.height);ctx.drawImage(img,0,0,cv.width,cv.height);const lw=Math.max(2,cv.width/500);ctx.lineWidth=lw;
     if(esc.length){ctx.strokeStyle="#f97316";ctx.fillStyle="#f97316";ctx.beginPath();esc.forEach((p,i)=>{i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])});ctx.stroke();esc.forEach(p=>{ctx.beginPath();ctx.arc(p[0],p[1],lw*3,0,7);ctx.fill()})}
     if(cant.length){ctx.strokeStyle="#0ea5e9";ctx.fillStyle="rgba(14,165,233,.25)";ctx.beginPath();cant.forEach((p,i)=>{i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])});if(cant.length>2){ctx.closePath();ctx.fill()}ctx.stroke();ctx.fillStyle="#0ea5e9";cant.forEach(p=>{ctx.beginPath();ctx.arc(p[0],p[1],lw*3,0,7);ctx.fill()})}
@@ -17570,7 +17570,7 @@ const OPC={sist:[["","—"],["viveiro","Viveiro escavado"],["ras","RAS (recircul
  acesso:[["","—"],["asf","Asfalto até a porteira"],["terra","Estrada de terra boa"],["ruim","Estrada ruim na chuva"]],
  reg:[["","—"],["app","No app/planilha, em dia"],["papel","Caderno/papel"],["nao","Não registra"]],
  fase:[["engorda","Engorda"],["alevinagem","Alevinagem/larvicultura"],["recria","Recria"],["benef","Beneficiado (filé, defumado…)"],["outro","Outro"]]};
-const CAD=[["🆔 Identificação e localização",[["nome","Nome da propriedade"],["resp","Responsável técnico / gestor"],["mun","Município – UF"],["lat","Latitude"],["lon","Longitude"],["ha","Área total (ha)"],["lam","Lâmina d'água (ha)"],["vol","Volume de água (m³)"],["un","Nº de viveiros/tanques"],["sist","Sistema de cultivo","sist"]]],
+const CAD=[["🆔 Identificação e localização",[["nome","Nome da propriedade"],["resp","Responsável técnico / gestor"],["mun","Município – UF"],["lat","Latitude"],["lon","Longitude"],["ha","Área total (ha)"],["lam","Coluna d'água (ha)"],["vol","Volume de água (m³)"],["un","Nº de viveiros/tanques"],["sist","Sistema de cultivo","sist"]]],
  ["💧 Estrutura, água e energia",[["fonte","Fonte de água","fonte"],["agua","Disponibilidade de água","agua"],["ener","Energia","ener"],["back","Gerador de reserva","sn"],["aer","Aeração","sn"],["acesso","Acesso","acesso"],["frio","Gelo/câmara fria","sn"],["bal","Balança","sn"]]],
  ["📜 Situação legal e ambiental",[["lic","Licença ambiental","sna"],["licVal","Validade da licença"],["outorga","Outorga de água","outorga"],["car","CAR (Cadastro Ambiental Rural)","sn"],["rgp","Registro de aquicultor (RGP/MPA)","sn"],["insp","Inspeção sanitária (produtos)","insp"]]],
  ["📊 Gestão e mercado",[["func","Pessoas trabalhando"],["capac","Equipe capacitada","sn"],["ater","Assistência técnica (ATER)","sn"],["reg","Registros de produção","reg"],["canais","Canais de venda (ex.: feira, peixaria, mercado)"],["contr","Contrato/compra garantida","sn"],["cred","Acesso a crédito rural","sn"]]]];
@@ -18265,7 +18265,7 @@ function desenha(ult){const o=ov();if(!o)return;
     <div class="gfig-right"><h4>📋 Dados do projeto</h4><p class="hint" style="margin:0">Valores lidos ou medidos na figura (🔤 lido, 📏 medido). Confira e corrija antes de projetar.</p>
      <div class="gfig-form">${CAMPOS.map(([k,t,tp])=>{const src=FG.src[k];if(tp==="sel")return `<label class="jr-f">${t}<select data-fgc="${k}"><option value="ret"${c.forma!=="circ"?" selected":""}>Retangular (viveiro)</option><option value="circ"${c.forma==="circ"?" selected":""}>Circular (tanque)</option></select></label>`;
        if(k==="D"&&c.forma!=="circ"||(k==="L"||k==="W")&&c.forma==="circ")return "";return `<label class="jr-f">${t}<input data-fgc="${k}" inputmode="decimal" value="${E(isFinite(c[k])?F(c[k],2):"")}">${src?`<small class="gfig-src" title="${E(src.s||"")}">${src.m?"📏":"🔤"} ${E(src.m?src.s:"“"+src.s+"”")}</small>`:""}</label>`}).join("")}</div>
-     ${(()=>{const a=area(c);return `<p class="gfig-res">${isFinite(a)?`Cada ${c.forma==="circ"?"tanque":"viveiro"}: <b>${F(a,0)} m²</b>${c.forma!=="circ"&&c.L>0&&c.W>0?` · relação ${F(Math.max(c.L,c.W)/Math.min(c.L,c.W),2)} : 1`:""} · ${F(Math.max(1,Math.round(c.n||1)),0)} unidade(s) · lâmina total ${F(a*Math.max(1,Math.round(c.n||1))/1e4,2)} ha`:"Informe as medidas (ou a área) de cada unidade."}</p>`})()}
+     ${(()=>{const a=area(c);return `<p class="gfig-res">${isFinite(a)?`Cada ${c.forma==="circ"?"tanque":"viveiro"}: <b>${F(a,0)} m²</b>${c.forma!=="circ"&&c.L>0&&c.W>0?` · relação ${F(Math.max(c.L,c.W)/Math.min(c.L,c.W),2)} : 1`:""} · ${F(Math.max(1,Math.round(c.n||1)),0)} unidade(s) · coluna total ${F(a*Math.max(1,Math.round(c.n||1))/1e4,2)} ha`:"Informe as medidas (ou a área) de cada unidade."}</p>`})()}
      <div class="gfp-bt"><button type="button" class="btn solid" data-fg="projetar"${isFinite(area(c))?"":" disabled"}>📐 Projetar no desenho técnico</button></div>
      ${FG.txt?`<details class="pp-sis"><summary>🔤 Texto lido na figura</summary><pre class="gfig-txt">${E(FG.txt)}</pre></details>`:""}</div></div></div>`;
   pinta()}
@@ -20377,7 +20377,7 @@ function htmlCam(X){if(X.erro)return `<div class="body"><p class="hint" style="c
      <label class="jr-f">Densidade<input data-cs-c="dens" value="${E(Q.dens||String(V.dens))}" inputmode="decimal"><small>camarões/m²</small></label>
      <label class="jr-f">Sobrevivência no viveiro<input data-cs-c="sob" value="${E(Q.sob||String(Math.round(V.sob*100)))}" inputmode="decimal"><small>%</small></label>
      <label class="jr-f">Área de cada viveiro<input data-cs-c="ha" value="${E(Q.ha||"1")}" inputmode="decimal"><small>ha</small></label></div>
-    <p class="hint" style="margin:4px 0 0">${E(V.pk.f)}. ${F(V.Nst)} juvenis ÷ ${F(V.dens)}/m² = ${F(V.area)} m² de lâmina d'água.</p></div>
+    <p class="hint" style="margin:4px 0 0">${E(V.pk.f)}. ${F(V.Nst)} juvenis ÷ ${F(V.dens)}/m² = ${F(V.area)} m² de coluna d'água.</p></div>
    <div class="scroll"><table class="lot cs-tab"><thead><tr><th class="l">Fase</th><th>Tanque<small>m³</small></th><th>Peso<small>g no fim</small></th><th>Dias</th><th>Camarões<small>entram → saem</small></th><th>Biomassa<small>kg no fim</small></th><th>DM<small>kg/m³</small></th><th>Tanques</th><th>Ocupação</th></tr></thead><tbody>
    ${X.PH.map(f=>`<tr><td class="l"><b>${E(f.fase)}</b><br><small>${dBR(f.de)} a ${dBR(f.ate)}</small></td><td>${Fv(f.V)}</td><td>${Fw(f.wi)} → <input class="cs-w" data-cs-cw="${f.k}" value="${Fw(f.wf)}" aria-label="Peso no fim da fase"></td><td>${F(f.dd)}</td><td>${F(f.Ni)} → ${F(f.Nf)}</td><td>${F(f.Bf)}</td><td><input class="cs-n" data-cs-cdm="${f.k}" value="${F(f.dm,2)}" aria-label="Densidade máxima"></td><td><b>${F(f.n)} × ${Fv(f.V)}</b><br><small>${F(f.Ni/f.n)} por tanque</small></td><td>${F(f.oc*100)} %</td></tr>`).join("")}
    <tr><td class="l"><b>Fase 4 · viveiro escavado</b><br><small>${dBR(V.de)} a ${dBR(V.ate)}</small></td><td>—</td><td>${Fw(V.wi)} → ${Fw(V.wf)}</td><td>${F(V.dd)}</td><td>${F(V.Nst)} → ${F(V.Nfim)}</td><td>${F(V.Bfim)}</td><td>—</td><td><b>${F(V.nViv)} × ${F(V.ha,2)} ha</b><br><small>${F(V.dens)}/m²</small></td><td>${F(V.kgHa)} kg/ha</td></tr></tbody></table></div>
@@ -23020,7 +23020,7 @@ const ini=()=>{observaView();setTimeout(tic,800)};if(document.readyState==="load
    - Embrapa cap.4 "Implantação de piscicultura em viveiros escavados" (Rezende & Bergamin) — profundidade
      1,0–1,7 m, taludes, borda livre, formato.
    - Panorama da Aquicultura ed.73 "Os viveiros" (Ono, Campos & Kubitza, 2005) — aproveitamento ~75% da
-     área (lâmina d'água ÷ área total), profundidade e bordas.
+     área (coluna d'água ÷ área total), profundidade e bordas.
    - Embrapa "Manejo na carcinicultura" (2022) — densidade do camarão L. vannamei por sistema
      (extensivo 0,5–4/m², semi 5–40/m², intensivo 50–300/m²) e tamanho de viveiros.
    - Densidades em tanque revestido (kg/m³) conforme os campos de densidade máxima já usados no app
@@ -23080,7 +23080,7 @@ const vazio=()=>({cultivo:"pisc",esp:"tilapia",estrutura:"viveiro",sistema:"semi
 /* tamanhos comerciais de tanques redondos suspensos (m³): caixa d'água de polietileno + tanque circular de
    geomembrana PEAD. Base: catálogos de fornecedores (geomembrana 5–200 mil L; 50 m³ ≈ Ø 7,3 m × 1,2 m). */
 const COMTANKS=[0.5,1,2,3,5,8,10,15,20,35,50,80,135,200,300];
-/* tamanhos usuais de viveiro escavado (m² de lâmina): berçário/recria/engorda */
+/* tamanhos usuais de viveiro escavado (m² de coluna): berçário/recria/engorda */
 const COMVIV=[200,500,1000,2000,3000,5000,10000,20000];
 const comTanque=v=>COMTANKS.reduce((a,b)=>Math.abs(b-v)<Math.abs(a-v)?b:a,COMTANKS[0]); // comercial mais próximo
 const comMaiorIgual=v=>COMTANKS.find(x=>x>=v)||COMTANKS[COMTANKS.length-1];
@@ -23150,7 +23150,7 @@ function preset(){const e=ESP_DEF[S.esp]||ESP_DEF.tilapia;
 function profPad(){return porVolume()?1.2:ehCarci()?1.0:1.3}
 /* parâmetros de engenharia por estrutura (editáveis):
    talude = projeção horizontal do talude por metro de altura (H:1); crista = largura do dique/carreador
-   compartilhado (m); borda = borda livre (m) acima da lâmina. Base: Embrapa cap.4 e Panorama ed.73. */
+   compartilhado (m); borda = borda livre (m) acima da coluna. Base: Embrapa cap.4 e Panorama ed.73. */
 const FORMATO={quad:{r:1,t:"Quadrado (1:1)"},ret:{r:2,t:"Retangular (2:1)"},along:{r:4,t:"Alongado (4:1)"}};
 function taludePad(){return S.estrutura==="viveiro"?2:S.estrutura==="viveiro_geo"?1.5:0} /* tanque: parede vertical */
 function cristaPad(){return S.estrutura==="viveiro"?4:S.estrutura==="viveiro_geo"?3:1} /* tanque: passagem 1 m */
@@ -23170,9 +23170,9 @@ function calc(){
   const crista=P(S.crista)>=0?P(S.crista):cristaPad();
   const borda=bordaPad();
   const fmt=FORMATO[S.formato]||FORMATO.ret, r=fmt.r;
-  const mod=P(S.modulo)>0?P(S.modulo):(pV?100:e.mod);  // tamanho por unidade (m² de lâmina, ou m³ no tanque)
+  const mod=P(S.modulo)>0?P(S.modulo):(pV?100:e.mod);  // tamanho por unidade (m² de coluna, ou m³ no tanque)
 
-  // --- GEOMETRIA: footprint real de cada unidade (lâmina + taludes + metade do dique compartilhado) ---
+  // --- GEOMETRIA: footprint real de cada unidade (coluna + taludes + metade do dique compartilhado) ---
   const hTal = prof + borda, p = talude*hTal;
   const geoDe=AwX=>{const ww=Math.sqrt(AwX/r),ll=AwX/Math.max(ww,1e-9);return {Aw:AwX,w:ww,l:ll,footprint:(ww+2*p+crista)*(ll+2*p+crista)}};
 
@@ -23294,11 +23294,11 @@ function saida(){
       bloco=`<h4 class="cor-h">🗺️ Tanques marcados no projeto</h4>
       <div class="scroll"><table class="cor-t"><tbody>
         ${r.areaTot>0?linha("Área total disponível",`${F(r.areaTot)} m² <small>(${F(r.areaTot/10000,2)} ha)</small>`,"terreno"):""}
-        ${r.unidades.map(u=>linha(`${F(u.qty)} × ${F(u.size)} ${uM}`,`lâmina ${F(u.Aw*u.qty)} m²`,`terreno ${F(u.footprint*u.qty)} m² · Ø/lado ${F(u.w,1)}×${F(u.l,1)} m`)).join("")}
+        ${r.unidades.map(u=>linha(`${F(u.qty)} × ${F(u.size)} ${uM}`,`coluna ${F(u.Aw*u.qty)} m²`,`terreno ${F(u.footprint*u.qty)} m² · Ø/lado ${F(u.w,1)}×${F(u.l,1)} m`)).join("")}
         ${linha("Total de unidades",`<b>${F(r.nUn)} ${un}s</b>`,`${r.unidades.length} tamanho(s) diferente(s)`)}
-        ${linha("Lâmina d'água total",`<b>${F(r.lamina)} m²</b> <small>(${F(r.ha,2)} ha)</small>`,r.areaTot>0?`aproveitamento efetivo ${F(r.aprovEff*100)}% da área`:"")}
+        ${linha("Coluna d'água total",`<b>${F(r.lamina)} m²</b> <small>(${F(r.ha,2)} ha)</small>`,r.areaTot>0?`aproveitamento efetivo ${F(r.aprovEff*100)}% da área`:"")}
         ${linha("Terreno ocupado",`${F(r.terrenoUsado)} m²`,r.areaTot>0?`de ${F(r.areaTot)} m² disponíveis`:"informe a área p/ conferir se cabe")}
-        ${linha("Volume de água total",`<b>${F(r.vol)} m³</b>`,pV?"soma dos tanques":"lâmina × profundidade")}
+        ${linha("Volume de água total",`<b>${F(r.vol)} m³</b>`,pV?"soma dos tanques":"coluna × profundidade")}
       </tbody></table></div>
       ${aviso}`;
     }else{
@@ -23306,13 +23306,13 @@ function saida(){
       bloco=`<h4 class="cor-h">🗺️ Como o projeto se encaixa na área</h4>
       <div class="scroll"><table class="cor-t"><tbody>
         ${linha("Área total disponível",`${F(r.areaTot)} m² <small>(${F(r.areaTot/10000,2)} ha)</small>`,"terreno")}
-        ${linha(`Dimensão da lâmina de cada ${un}`,`${F(r.w,1)} × ${F(r.l,1)} m`,`${r.fmt.t} · ${F(r.tamUn)} ${uM} de lâmina`)}
+        ${linha(`Dimensão da coluna de cada ${un}`,`${F(r.w,1)} × ${F(r.l,1)} m`,`${r.fmt.t} · ${F(r.tamUn)} ${uM} de coluna`)}
         ${linha(`Terreno por ${un} (com taludes + dique)`,`${F(r.footprint)} m²`,`talude projeta ${F(r.p,1)} m/lado · dique ${F(r.crista)} m · aproveita ${F(r.aprovUn*100)}%`)}
         ${linha(`Nº de ${un}s que cabem`,`<b>${F(r.nMax)}</b>`,`na área toda`)}
         ${linha(`Nº projetado`,`<b>${F(r.nUn)} ${un}s</b>`,`ocupam ${F(r.terrenoUsado)} m² de terreno`)}
-        ${linha(`Lâmina d'água total`,`<b>${F(r.lamina)} m²</b> <small>(${F(r.ha,2)} ha)</small>`,`aproveitamento efetivo ${F(r.aprovEff*100)}% da área`)}
-        ${linha("Profundidade / lâmina",`${F(r.prof,2)} m`,pV?"tanque":"raso 1,0–1,3 m · fundo 1,5–1,7 m (Embrapa)")}
-        ${linha("Volume de água total",`${F(r.vol)} m³`,pV?`${F(r.nUn)} × ${F(r.mod)} m³`:"lâmina × profundidade")}
+        ${linha(`Coluna d'água total`,`<b>${F(r.lamina)} m²</b> <small>(${F(r.ha,2)} ha)</small>`,`aproveitamento efetivo ${F(r.aprovEff*100)}% da área`)}
+        ${linha("Profundidade / coluna",`${F(r.prof,2)} m`,pV?"tanque":"raso 1,0–1,3 m · fundo 1,5–1,7 m (Embrapa)")}
+        ${linha("Volume de água total",`${F(r.vol)} m³`,pV?`${F(r.nUn)} × ${F(r.mod)} m³`:"coluna × profundidade")}
       </tbody></table></div>
       ${aviso}`;
     }
@@ -23328,7 +23328,7 @@ function saida(){
     </tbody></table></div>
     ${S.bateria?cascataHTML(r):""}
     ${r.cabe?`<div class="gfp-bt dim-bt"><button type="button" class="btn solid" data-dimx="aplica">▶️ Rodar no cálculo da mídia</button><span class="dim-bt-h">${r.misto?`Cria os ${F(r.nUn)} ${un}s marcados (${r.unidades.length} tamanho(s)) na calculadora e dimensiona filtros e mídia para ${F(r.vol)} m³.`:S.bateria&&!ehCarci()&&pV?`Cria a bateria de fases na calculadora e dimensiona filtros e mídia para o conjunto.`:`Cria ${F(r.nUn)} ${un}(s) de ${F(pV?r.mod:r.Aw*r.prof,1)} m³ na calculadora e dimensiona filtros e mídia para ${F(r.vol)} m³.`}</span></div>`:""}
-    <p class="hint">${pV?`Tanques revestidos/RAS: densidade por volume (kg/m³); paredes verticais ocupam pouco terreno. `:ehCarci()?`Camarão é bentônico: densidade por m² de fundo. `:`Viveiro de peixe: densidade por m² de lâmina d'água. `}O nº de ${un}s vem da geometria (lâmina + taludes + dique); ajuste o tamanho, o talude, o dique, o formato ou o próprio nº se precisar.</p>`;
+    <p class="hint">${pV?`Tanques revestidos/RAS: densidade por volume (kg/m³); paredes verticais ocupam pouco terreno. `:ehCarci()?`Camarão é bentônico: densidade por m² de fundo. `:`Viveiro de peixe: densidade por m² de coluna d'água. `}O nº de ${un}s vem da geometria (coluna + taludes + dique); ajuste o tamanho, o talude, o dique, o formato ou o próprio nº se precisar.</p>`;
   }
 }
 
@@ -23342,7 +23342,7 @@ function corpo(){
     <label class="cor-f"><span>Sistema de cultivo</span>${sel("sistema",SIST)}</label>
     <label class="cor-f"><span>Área total disponível (m²)</span>${inp("area","ex.: 10000")}</label>
     ${pV?`<label class="cor-f"><span>Volume por tanque (m³)</span>${inp("modulo","100")}</label>`
-       :`<label class="cor-f"><span>Tamanho por ${pV?"tanque":"viveiro"} — lâmina (m²)</span>${inp("modulo",String(e.mod))}</label>`}
+       :`<label class="cor-f"><span>Tamanho por ${pV?"tanque":"viveiro"} — coluna (m²)</span>${inp("modulo",String(e.mod))}</label>`}
     <label class="cor-f"><span>Profundidade (m)</span>${inp("prof",String(profPad()))}</label>
     <label class="cor-f"><span>Formato</span>${sel("formato",Object.entries(FORMATO).map(([k,v])=>[k,v.t]))}</label>
     <label class="cor-f"><span>Talude interno (H:1)${pV?"":""}</span>${inp("talude",String(taludePad()))}</label>
@@ -23353,7 +23353,7 @@ function corpo(){
     <label class="cor-f"><span>Sobrevivência (%)</span>${inp("sobrev",String(e.s))}</label>
     <label class="cor-f"><span>Ciclos por ano</span>${inp("ciclos",String(e.cic))}</label>
   </div>
-  ${(()=>{const lad=chipsLadder(),uM=pV?"m³":"m²",tit=pV?"Tamanhos comerciais de tanque redondo":"Tamanhos usuais de viveiro (lâmina)";
+  ${(()=>{const lad=chipsLadder(),uM=pV?"m³":"m²",tit=pV?"Tamanhos comerciais de tanque redondo":"Tamanhos usuais de viveiro (coluna)";
     const fv=x=>F(x,x<1?1:0);
     const chips=`<div class="dim-chips"><span>${tit} — marque um ou vários:</span>${lad.map(x=>`<button type="button" class="dim-chip${(S.marcados&&S.marcados[x])?" on":""}" data-dimvol="${x}">${fv(x)} ${uM}</button>`).join("")}</div>`;
     const ml=marcadosLista();
